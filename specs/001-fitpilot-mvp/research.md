@@ -2,9 +2,12 @@
 
 **Feature**: `001-fitpilot-mvp` | **Date**: 2026-12-12
 
-## 1. Estrategia de inferencia económica en Amazon SageMaker AI (XGBoost)
+## 1. Estrategia de inferencia económica y disponibilidad regional (`us-east-2`)
 
-- **Decision**: Utilizar **Amazon SageMaker Serverless Inference** con el contenedor oficial `xgboost` de AWS (`MemorySizeInMB: 1024`, `MaxConcurrency: 3`).
+- **Decision**: Desplegar la infraestructura en **US East (Ohio) (`us-east-2`)** y utilizar **Amazon SageMaker Serverless Inference** con el contenedor oficial `xgboost` de AWS (`MemorySizeInMB: 1024`, `MaxConcurrency: 3`) junto con **Amazon Bedrock (`amazon.nova-micro-v1:0`)**.
+- **Regional Verification (`us-east-2`)**:
+  - **Amazon Bedrock Nova Micro (`amazon.nova-micro-v1:0`)**: disponible de forma nativa en `us-east-2` (además de perfil cross-region US `us.amazon.nova-micro-v1:0`). Requiere verificar que el acceso al modelo Amazon Nova esté habilitado en la consola de Bedrock de la cuenta AWS en `us-east-2`.
+  - **Amazon SageMaker Serverless Inference**: soportado en `us-east-2` para endpoints serverless con XGBoost.
 - **Rationale**: Un endpoint *Real-Time* tradicional mantiene instancias EC2 encendidas 24/7 (costo fijo innecesario para una hackathon). Serverless Inference escala automáticamente a cero cuando no recibe solicitudes, cobra únicamente por uso y es compatible con modelos XGBoost entrenados en SageMaker.
 - **Alternatives considered**:
   - *Endpoint Real-Time (`ml.m5.large` / `ml.t2.medium`)*: descartado por costo continuo si queda encendido fuera de la demostración.
@@ -22,25 +25,24 @@
 
 ## 3. Estrategia de dataset sintético y modelo predictivo sin historial previo
 
-- **Decision**: Entrenar un modelo de regresión **XGBoost (`reg:squarederror`)** con ~2,500 perfiles-planes sintéticos generados con semilla fija (`seed=42`), utilizando exclusivamente variables del perfil actual y métricas de compatibilidad del plan generado (sin historial previo de entrenamiento ni adherencia).
+- **Decision**: Entrenar un modelo de regresión **XGBoost (`reg:squarederror`)** sobre ~2,500 perfiles-planes sintéticos generados con semilla fija (`seed=42`) y **variable objetivo binaria (`{0, 1}`)**, utilizando exclusivamente variables del perfil actual y métricas de compatibilidad del plan generado (sin historial previo de entrenamiento ni adherencia).
+- **Interpretación de la salida**: Al entrenar `reg:squarederror` sobre un objetivo binario `{0, 1}`, la salida continua `y_hat` puede ubicarse fuera de `[0, 1]`. El recorte de `y_hat` a `[0.05, 0.95]` es únicamente una transformación para presentar un **indicador experimental** (`indicador_numerico` `5..95` y `categoria_orientativa`: `"Baja"` `< 45`, `"Media"` `45..74`, `"Alta"` `>= 75`), **no** una calibración estadística ni una probabilidad validada.
 - **Rationale**: Al no existir historial de usuario en el MVP (`FR-002`), la estimación experimental debe depender únicamente de la coherencia entre capacidad/disponibilidad/barreras del usuario y la carga del plan propuesto.
-- **Alternatives considered**:
-  - *Clasificación binaria*: descartada porque un score continuo (`0.0–1.0` mapeado a `0–100` y banda `Baja/Media/Alta`) ofrece mejor granularidad para el usuario y para contextualizar a Bedrock.
 - **Transparency**: El script generador, sus supuestos matemáticos y sus distribuciones se documentarán en `ml/README.md`, y la UI mostrará siempre que es una estimación experimental, orientativa y basada en datos sintéticos.
 
-## 4. Catálogo controlado y entrega segura de recursos multimedia
+## 4. Catálogo controlado, imágenes en S3 privado y videos de YouTube
 
-- **Decision**: Mantener el catálogo autorizado en `backend/catalog/exercises.json` (sincronizado a `s3://<bucket>/catalog/exercises.json`). Las imágenes de referencia verificadas se almacenan en S3 privado bajo `catalog/images/` y se exponen mediante **URLs prefirmadas de S3** generadas dinámicamente por Lambda tanto al crear como al consultar el plan; los enlaces a videos demostrativos son URLs `https://` previamente curadas y verificadas.
-- **Rationale**: Cumple el Principio VI de la Constitución (bucket S3 100 % privado con bloqueo de acceso público) y garantiza `FR-009` y `FR-015` (recursos multimedia disponibles y funcionales tanto en la creación como en consultas posteriores, ya que cada `GET` renueva las URLs prefirmadas).
+- **Decision**: Empaquetar el catálogo autorizado `backend/catalog/exercises.json` directamente junto con el código de AWS Lambda. Utilizar **Amazon S3 privado exclusivamente** para almacenar las imágenes de referencia (`catalog/images/`) y los artefactos del modelo ML (`ml-artifacts/`). Las imágenes se exponen mediante **URLs prefirmadas de S3** generadas por Lambda en `POST /plans` con una vigencia de **3600 segundos** desde su generación (transcurrido ese plazo, las imágenes pueden dejar de estar disponibles aunque el plan siga visible en la sesión del navegador); los enlaces a videos demostrativos son **URLs verificadas de YouTube** (`https://www.youtube.com/...` o `https://youtu.be/...`).
+- **Rationale**: Cumple el Principio VI de la Constitución (bucket S3 100 % privado con bloqueo de acceso público) y garantiza `FR-009` sin almacenar videos pesados en S3 ni generar multimedia con IA.
 - **Alternatives considered**:
   - *Bucket S3 público*: descartado por violar el Principio VI de la Constitución.
   - *Generación de imágenes/videos por IA*: explícitamente excluido en `spec.md`.
 
-## 5. Persistencia y acceso seguro sin autenticación en Amazon S3
+## 5. Visualización en sesión actual y alcance aplazado (sin persistencia de planes)
 
-- **Decision**: Cada plan creado genera un `plan_id` (UUID v4) y un `access_token` opaco aleatorio (256 bits). El backend almacena en S3 (`plans/{plan_id}/plan.json`) el hash SHA-256 del token (`access_token_hash`), nunca el token en claro, y devuelve el `access_token` al frontend una única vez al crear el plan. Las consultas (`GET`) y actualizaciones de sesiones (`PATCH`) requieren el header `X-Plan-Token`. Para evitar conflictos de concurrencia sin base de datos, cada registro de sesión se almacena como objeto independiente en `plans/{plan_id}/sessions/{session_id}.json` usando control optimista (`ETag` / `If-Match`) al actualizar una misma sesión.
-- **Rationale**: Impide enumeración o acceso cruzado entre usuarios en una web pública sin introducir Cognito ni DynamoDB (respetando el stack oficial).
-- **Client persistence**: El frontend guarda el par `(plan_id, access_token)` en `localStorage` y ofrece un enlace de recuperación (`/plan/{plan_id}#token={access_token}` usando fragmento `#` para que el token no quede en logs de servidor).
+- **Decision**: Para priorizar la entrega funcional del MVP de la hackathon, `POST /plans` devuelve directamente el objeto completo `PlanResponse` para su visualización en memoria (Angular Signals) durante la sesión actual del navegador. **No se persisten planes ni registros de sesiones en S3**, ni se generan o validan tokens de acceso (`access_token` / `X-Plan-Token`).
+- **Rationale**: Elimina complejidad operativa de persistencia, concurrencia en S3 y gestión de tokens en el MVP, manteniendo S3 enfocado exclusivamente en el catálogo, las imágenes de ejercicios y los artefactos/datasets de ML.
+- **Future Evolution (Post-MVP)**: Se conserva el diseño conceptual de persistencia en S3 con `plan_id` + `access_token` y `sessions/{session_id}.json` como evolución futura, fuera de los criterios obligatorios del MVP.
 
 ## 6. Validación determinista de Bedrock (Amazon Nova Micro) y respaldos
 

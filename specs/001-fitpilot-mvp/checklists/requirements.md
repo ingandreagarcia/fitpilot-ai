@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Validation completed: all items pass (synchronized after functional review of `spec.md`).
+- Validation completed: all items pass (synchronized after MVP scope adjustment: plan persistence, access tokens, and session tracking deferred post-MVP; S3 retained for catalog and images, YouTube for demo videos).
 - Technical schemas, synthetic dataset design, API contracts, catalog storage structure, and unauthenticated secure retrieval/persistence mechanisms are explicitly deferred to `/speckit-plan` under `Decisiones Pendientes`.

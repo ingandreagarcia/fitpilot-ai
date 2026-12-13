@@ -22,7 +22,7 @@ Una persona que ya cuenta con indicaciones de entrenamiento de un profesional in
 
 1. **Given** un usuario en la pantalla inicial sin cuenta ni autenticación, **When** completa su perfil (nivel de experiencia, objetivo, lugar, días disponibles, tiempo máximo por sesión, equipamiento, motivación 1-10, barreras principales y edad opcional) junto con las restricciones profesionales (frecuencia semanal recomendada, duración máxima por sesión, tipos permitidos/excluidos y observaciones) y selecciona entre 1 y 4 semanas, **Then** el sistema genera y muestra un plan semanal dentro del límite elegido sin solicitar historial previo de entrenamiento o adherencia.
 2. **Given** un conjunto de restricciones profesionales configuradas (por ejemplo, frecuencia semanal máxima, duración máxima y tipos de ejercicio excluidos), **When** el sistema construye el plan, **Then** ninguna sesión excede la duración ni frecuencia permitidas y ningún ejercicio pertenece a los tipos excluidos.
-3. **Given** un ejercicio incluido en el plan generado, **When** el usuario visualiza la sesión en la interfaz, **Then** observa nombre del ejercicio, series, repeticiones o duración, descanso, instrucciones básicas de ejecución, una imagen de referencia visible y un enlace funcional para abrir el video demostrativo, todos provenientes del catálogo controlado.
+3. **Given** un ejercicio incluido en el plan generado, **When** el usuario visualiza la sesión en la interfaz durante la sesión actual, **Then** observa nombre del ejercicio, series, repeticiones o duración, descanso, instrucciones básicas de ejecución, una imagen de referencia visible y un enlace funcional para abrir el video demostrativo en YouTube, todos provenientes del catálogo controlado.
 4. **Given** un ejercicio del catálogo que carece de imagen de referencia o enlace de video válido, **When** el sistema valida la composición del plan, **Then** impide presentar dicho ejercicio como ejercicio completo en el plan del usuario.
 5. **Given** un evaluador o usuario que desea probar rápidamente la aplicación, **When** activa la opción de cargar un perfil de demostración, **Then** el formulario se precarga con datos de ejemplo coherentes en español listos para generar el plan.
 
@@ -44,18 +44,13 @@ Una vez generado el plan de entrenamiento, el usuario visualiza una estimación 
 
 ---
 
-### User Story 3 - Consulta posterior del plan y registro básico de sesiones (Priority: P3)
+### Alcance Aplazado (Post-MVP / Evolución Futura)
 
-El usuario puede volver a consultar su plan generado sin necesidad de crear una cuenta y registrar el estado de cada sesión (completada, parcialmente completada o no realizada, con motivo opcional cuando no se complete) para llevar un seguimiento básico de su constancia.
+#### User Story 3 - Consulta posterior del plan y registro básico de sesiones (Priority: P3 — Aplazada Post-MVP)
 
-**Why this priority**: Cierra el ciclo de adherencia permitiendo al usuario dar seguimiento real a sus sesiones sin fricción de registro de cuenta.
+> **Estado**: Aplazada fuera del MVP de la hackathon para priorizar la entrega funcional del flujo principal. No es una dependencia ni criterio obligatorio del MVP actual.
 
-**Independent Test**: Se puede probar recuperando un plan previamente generado sin autenticación, marcando sesiones con distintos estados (incluyendo motivo opcional en no realizada/parcial) y comprobando que el estado persiste al volver a consultar el plan.
-
-**Acceptance Scenarios**:
-
-1. **Given** un usuario que ya generó un plan sin autenticarse, **When** vuelve a consultar su plan mediante el mecanismo de acceso previsto, **Then** visualiza el mismo plan, sus ejercicios con las imágenes de referencia y enlaces a videos demostrativos disponibles y funcionales, su estimación experimental, sus recomendaciones y el estado actualizado de sus sesiones.
-2. **Given** una sesión programada dentro del plan, **When** el usuario la registra como "Completada", "Parcialmente completada" o "No realizada" (pudiendo añadir un motivo opcional tanto en "Parcialmente completada" como en "No realizada"), **Then** el sistema guarda el registro y refleja el nuevo estado en la vista del plan.
+El usuario podrá en una iteración futura volver a consultar su plan generado sin crear una cuenta (mediante persistencia y token de acceso seguro) y registrar el estado de cada sesión (completada, parcialmente completada o no realizada, con motivo opcional tanto en "Parcialmente completada" como en "No realizada") para llevar un seguimiento de su constancia.
 
 ---
 
@@ -81,8 +76,8 @@ El usuario puede volver a consultar su plan generado sin necesidad de crear una 
 - **FR-005**: El sistema DEBE permitir seleccionar una duración del plan de entre 1 y 4 semanas.
 - **FR-006**: El sistema DEBE construir el plan de entrenamiento de forma determinista respetando estrictamente la frecuencia semanal recomendada (sin modificarla silenciosamente; si supera los días disponibles del usuario, el sistema debe informar la incompatibilidad y no generar un plan que incumpla las indicaciones), la duración máxima por sesión, los tipos de ejercicio permitidos (o, cuando no se especifiquen, únicamente los ejercicios del catálogo compatibles con el resto de restricciones y las exclusiones registradas), los tipos excluidos, el equipamiento y el lugar de entrenamiento.
 - **FR-007**: El sistema DEBE utilizar un catálogo controlado de ejercicios como fuente única y autorizada para construir los planes, donde cada ejercicio contemple como mínimo: identificador único, nombre, descripción breve, categoría o grupo muscular, nivel de dificultad, equipamiento requerido, lugar donde puede realizarse, series y repeticiones (o duración recomendada), tiempo de descanso, instrucciones básicas de ejecución, imagen de referencia, enlace a video demostrativo y restricciones o condiciones de uso.
-- **FR-008**: Cada sesión mostrada al usuario DEBE presentar, según corresponda: nombre del ejercicio, series, repeticiones o duración, descanso, instrucciones básicas de ejecución, imagen de referencia visible junto a la información del ejercicio y enlace para abrir el video demostrativo.
-- **FR-009**: El sistema DEBE validar que todo ejercicio incluido en el plan exista en el catálogo autorizado y cuente con referencias multimedia (imagen y video) válidas; si un ejercicio carece de referencias multimedia válidas, NO DEBE presentarse como un ejercicio completo en el plan.
+- **FR-008**: Cada sesión mostrada al usuario durante la sesión actual DEBE presentar, según corresponda: nombre del ejercicio, series, repeticiones o duración, descanso, instrucciones básicas de ejecución, imagen de referencia visible junto a la información del ejercicio y enlace funcional para abrir el video demostrativo en YouTube.
+- **FR-009**: El sistema DEBE validar que todo ejercicio incluido en el plan exista en el catálogo autorizado y cuente con referencias multimedia válidas (imagen de referencia almacenada y enlace válido a video de YouTube); si un ejercicio carece de referencias multimedia válidas, NO DEBE presentarse como un ejercicio completo en el plan.
 
 #### Estimación Experimental y Recomendaciones Generativas
 - **FR-010**: El sistema DEBE generar una estimación experimental de adherencia basada en las características del perfil y la compatibilidad del plan propuesto, mostrándola mediante un indicador numérico y una categoría orientativa.
@@ -91,19 +86,22 @@ El usuario puede volver a consultar su plan generado sin necesidad de crear una 
 - **FR-013**: El módulo generativo NO DEBE modificar el plan, sus ejercicios, frecuencia, duración ni restricciones profesionales, y NO DEBE inventar, generar ni modificar ejercicios, imágenes o enlaces de videos ajenos al catálogo autorizado.
 - **FR-014**: El sistema DEBE validar de forma determinista toda respuesta generativa antes de mostrarla al usuario para garantizar el cumplimiento de FR-013 y los límites clínicos, aplicando una respuesta segura de respaldo si la validación falla.
 
-#### Seguimiento, Idioma y Límites Clínicos
-- **FR-015**: El sistema DEBE permitir consultar un plan generado previamente sin crear una cuenta de usuario, manteniendo disponibles y funcionales los recursos multimedia (imagen de referencia y enlace a video demostrativo) de cada ejercicio durante las consultas posteriores.
-- **FR-016**: El sistema DEBE permitir registrar cada sesión como "Completada", "Parcialmente completada" o "No realizada", con un campo opcional de motivo tanto para "Parcialmente completada" como para "No realizada".
+#### Visualización, Idioma y Límites Clínicos
+- **FR-015 (MVP)**: El sistema DEBE presentar el plan generado, sus ejercicios con recursos multimedia, la estimación experimental y las recomendaciones en la interfaz web durante la sesión actual del navegador, sin requerir creación de cuenta ni persistencia en servidor.
 - **FR-017**: Toda la interfaz de usuario, mensajes de validación y respuestas generadas DEBEN presentarse en español.
 - **FR-018**: El sistema NO DEBE emitir diagnósticos médicos, prescripciones clínicas, tratamientos ni recomendaciones nutricionales en ninguna pantalla o respuesta.
+
+#### Requisitos Aplazados (Post-MVP / Evolución Futura)
+- **FR-015-POST (Aplazado)**: Persistencia y recuperación posterior de planes generados sin crear una cuenta de usuario mediante mecanismo seguro de acceso (tokens de acceso).
+- **FR-016 (Aplazado)**: Registro y consulta del cumplimiento de sesiones ("Completada", "Parcialmente completada" o "No realizada", con motivo opcional en "Parcialmente completada" y "No realizada").
 
 ### Key Entities *(conceptual, sin esquema técnico definitivo)*
 
 - **Perfil de Usuario**: Representa las características, disponibilidad, equipamiento, motivación y barreras declaradas por la persona para entrenar (sin autenticación ni historial previo).
 - **Restricciones y Recomendaciones Profesionales**: Conjunto de límites y pautas ingresadas por el usuario según indicación de su profesional (frecuencia, duración máxima, tipos permitidos/excluidos y observaciones).
-- **Ejercicio del Catálogo**: Unidad autorizada dentro del catálogo controlado que incluye metadatos de ejecución, condiciones de uso, imagen de referencia y enlace a video demostrativo verificados.
-- **Plan de Entrenamiento**: Propuesta estructurada de 1 a 4 semanas compuesta por sesiones con ejercicios validados del catálogo, asociada a su estimación experimental de adherencia y sus 3 a 5 recomendaciones de organización.
-- **Registro de Sesión**: Estado de cumplimiento reportado por el usuario para una sesión específica del plan (completada, parcialmente completada o no realizada) y motivo opcional.
+- **Ejercicio del Catálogo**: Unidad autorizada dentro del catálogo controlado que incluye metadatos de ejecución, condiciones de uso, imagen de referencia y enlace a video demostrativo en YouTube verificados.
+- **Plan de Entrenamiento**: Propuesta estructurada de 1 a 4 semanas compuesta por sesiones con ejercicios validados del catálogo, asociada a su estimación experimental de adherencia y sus 3 a 5 recomendaciones de organización, visualizada durante la sesión actual.
+- **Registro de Sesión *(Aplazado Post-MVP)***: Estado de cumplimiento de sesiones y motivo opcional para evolución futura.
 
 ## Success Criteria *(mandatory)*
 
@@ -111,10 +109,10 @@ El usuario puede volver a consultar su plan generado sin necesidad de crear una 
 
 - **SC-001**: Un usuario nuevo o evaluador puede completar el flujo completo —registro de perfil y restricciones profesionales (o carga del perfil de demostración), generación del plan de 1 a 4 semanas, y visualización de la estimación experimental de adherencia y las recomendaciones prácticas— en menos de 3 minutos.
 - **SC-002**: El 100 % de los planes generados cumple estrictamente las restricciones profesionales configuradas (frecuencia, duración máxima y tipos permitidos/excluidos) en las pruebas de aceptación.
-- **SC-003**: El 100 % de los ejercicios presentados en cualquier plan pertenece al catálogo autorizado y cuenta con imagen de referencia visible y enlace funcional a video demostrativo.
+- **SC-003**: El 100 % de los ejercicios presentados en cualquier plan pertenece al catálogo autorizado y cuenta con imagen de referencia visible y enlace funcional a video demostrativo en YouTube.
 - **SC-004**: El 100 % de las respuestas del módulo generativo que intenten alterar parámetros del plan, añadir ejercicios fuera del catálogo o incluir contenido clínico/nutricional es bloqueado o reemplazado por un respaldo seguro antes de llegar al usuario.
 - **SC-005**: El 100 % de las vistas que muestran la estimación de adherencia exhibe el aviso explícito de carácter experimental, orientativo y entrenado con datos sintéticos.
-- **SC-006**: Un usuario puede consultar su plan guardado sin autenticación y registrar el estado de al menos una sesión con persistencia verificable tras recargar la interfaz.
+- **SC-006 *(Aplazado Post-MVP)***: Persistencia y recuperación de planes y registro de sesiones tras recargar la interfaz (no obligatorio para el MVP de la hackathon).
 
 ## Decisiones Pendientes (Para Diseño Técnico en `/speckit-plan`)
 
@@ -123,9 +121,9 @@ Las siguientes decisiones quedan explícitamente diferidas a la fase de diseño 
 1. **Variables y tipos definitivos**: Selección final de campos y tipos de datos para el perfil de usuario y las restricciones profesionales.
 2. **Modelo predictivo y dataset sintético**: Definición de variables predictoras (*features*), variable objetivo, estructura del dataset sintético, estrategia de generación y formato de entrada/salida del modelo predictivo.
 3. **Contexto y validación generativa**: Estructura exacta del contexto enviado al modelo generativo y reglas concretas del validador determinista y respuestas de respaldo.
-4. **Catálogo y recursos multimedia**: Estructura de almacenamiento del catálogo controlado, origen verificado de las imágenes y videos (no generados por IA) y mecanismo de verificación de validez multimedia.
-5. **Contratos de comunicación**: Definición de endpoints y formatos de intercambio entre frontend y backend.
-6. **Acceso sin autenticación y persistencia**: Mecanismo seguro para recuperar el plan sin crear cuenta (evitando enumeración o acceso cruzado) y estrategia de persistencia de planes y registros de sesiones en el almacenamiento del proyecto.
+4. **Catálogo y recursos multimedia**: Estructura del catálogo controlado, curaduría de imágenes y enlaces de videos de YouTube (no generados por IA) y mecanismo de verificación de validez multimedia.
+5. **Contratos de comunicación**: Definición de endpoints y formatos de intercambio entre frontend y backend para la generación y visualización en sesión actual.
+6. **Evolución futura (Post-MVP)**: Mecanismo de persistencia de planes, tokens de acceso seguro sin autenticación y registro de cumplimiento de sesiones.
 
 ## Assumptions
 

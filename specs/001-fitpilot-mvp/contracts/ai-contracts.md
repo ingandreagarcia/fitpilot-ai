@@ -1,6 +1,6 @@
 # AI & ML Contracts: SageMaker XGBoost + Bedrock Nova Micro
 
-**Feature**: `001-fitpilot-mvp` | **Date**: 2026-12-12
+**Feature**: `001-fitpilot-mvp` | **Date**: 2026-12-13 | **AWS Region**: `us-east-2` (US East - Ohio)
 
 ## 1. Contrato de Inferencia — Amazon SageMaker AI (XGBoost Serverless)
 
@@ -19,8 +19,9 @@
 12. `tiene_barrera_tiempo`: `1` si `"falta_tiempo"` está en `barreras_principales`, `0` si no.
 
 ### Salida y Mapeo
-- SageMaker devuelve un float `y_hat` (recortado a `[0.05, 0.95]`).
-- `indicador_numerico = round(y_hat * 100)` (`5..95`).
+- El modelo se entrena con objetivo binario `{0, 1}` y función objetivo `reg:squarederror`, por lo que SageMaker devuelve un float continuo `y_hat` (que puede salir de `[0, 1]`).
+- El recorte de `y_hat` al rango `[0.05, 0.95]` es **únicamente una transformación para presentar un indicador experimental**, no una calibración estadística ni una probabilidad validada.
+- `indicador_numerico = round(clip(y_hat, 0.05, 0.95) * 100)` (`5..95`).
 - `categoria_orientativa`: `"Baja"` (`< 45`), `"Media"` (`45..74`), `"Alta"` (`>= 75`).
 - `aviso_transparencia` (fijo): *"Estimación experimental y orientativa generada por un modelo entrenado con datos sintéticos. No representa una probabilidad clínica, calibrada ni científicamente validada."*
 
