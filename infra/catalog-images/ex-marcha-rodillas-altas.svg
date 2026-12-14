@@ -4,11 +4,36 @@
       <stop offset="0%" stop-color="#0f172a"/>
       <stop offset="100%" stop-color="#1e293b"/>
     </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="arr-soft" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#10b981" fill-opacity="0.85"/>
+    </marker>
   </defs>
   <rect width="480" height="320" rx="16" fill="url(#bg)"/>
-  <circle cx="240" cy="125" r="48" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-width="2.5"/>
-  <path d="M222 125 L235 138 L260 112" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="240" y="205" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="18" font-weight="700">Marcha rápida con elevación de rodil</text>
-  <text x="240" y="234" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">CUERPO COMPLETO · PRINCIPIANTE</text>
-  <text x="240" y="275" text-anchor="middle" fill="#34d399" font-family="system-ui, sans-serif" font-size="11">FitPilot AI · Catálogo Verificado</text>
+  <line x1="28" y1="276" x2="452" y2="276" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+<circle cx="244" cy="164" r="95" fill="url(#glow)"/><g opacity="1.00">
+  <line x1="230.0" y1="162.0" x2="228.0" y2="216.0" stroke="#64748b" stroke-width="11.5" stroke-linecap="round"/>
+  <line x1="228.0" y1="216.0" x2="224.0" y2="268.0" stroke="#64748b" stroke-width="9.0" stroke-linecap="round"/>
+  <line x1="224.0" y1="268.0" x2="238.0" y2="272.0" stroke="#64748b" stroke-width="7.5" stroke-linecap="round"/>
+  <line x1="232.0" y1="98.0" x2="256.0" y2="130.0" stroke="#64748b" stroke-width="8.0" stroke-linecap="round"/>
+  <line x1="256.0" y1="130.0" x2="274.0" y2="102.0" stroke="#64748b" stroke-width="7.0" stroke-linecap="round"/>
+  <line x1="236.0" y1="74.0" x2="232.0" y2="98.0" stroke="#cbd5e1" stroke-width="8.3" stroke-linecap="round"/><circle cx="236.0" cy="74.0" r="11.5" fill="#cbd5e1"/>
+  <polygon points="222.5,97.7 241.5,98.3 237.5,162.2 222.5,161.8" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="230.0" y1="162.0" x2="282.0" y2="166.0" stroke="#e2e8f0" stroke-width="12.5" stroke-linecap="round"/>
+  <line x1="282.0" y1="166.0" x2="282.0" y2="222.0" stroke="#e2e8f0" stroke-width="9.5" stroke-linecap="round"/>
+  <line x1="282.0" y1="222.0" x2="294.0" y2="226.0" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="282.0" cy="166.0" r="5.2" fill="#e2e8f0"/>
+  <circle cx="230.0" cy="162.0" r="7.5" fill="#334155"/>
+  <line x1="232.0" y1="98.0" x2="210.0" y2="134.0" stroke="#e2e8f0" stroke-width="8.5" stroke-linecap="round"/>
+  <line x1="210.0" y1="134.0" x2="224.0" y2="162.0" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="210.0" cy="134.0" r="4.2" fill="#e2e8f0"/>
+  <circle cx="224.0" cy="162.0" r="3.8" fill="#e2e8f0"/>
+  <ellipse cx="266.0" cy="186.0" rx="18.0" ry="9.0" transform="rotate(-8.0 266.0 186.0)" fill="#10b981" fill-opacity="0.42" stroke="#34d399" stroke-width="1.6"/><ellipse cx="234.0" cy="152.0" rx="13.0" ry="16.0" transform="rotate(0.0 234.0 152.0)" fill="#10b981" fill-opacity="0.42" stroke="#34d399" stroke-width="1.6"/>
+  </g><path d="M 296 206 Q 306 184 294 162" fill="none" stroke="#34d399" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" marker-end="url(#arr)"/><path d="M 284 128 Q 294 108 282 92" fill="none" stroke="#34d399" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" marker-end="url(#arr)"/>
 </svg>

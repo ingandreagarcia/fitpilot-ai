@@ -39,7 +39,7 @@ description: "Actionable, dependency-ordered task list for FitPilot AI MVP"
 - [X] T005 Define base AWS CloudFormation template for `us-east-2` creating private S3 bucket (`BlockPublicAcls: true`, `BlockPublicPolicy: true` for `catalog/images/` and `ml-artifacts/`), least-privilege IAM roles (S3 read/presign, Bedrock `InvokeModel`, CloudWatch Logs), Python 3.12 Lambda function (`Timeout: 25` s), and HTTP API Gateway (`Timeout: 29` s) — without SageMaker endpoint yet — in `infra/template.yaml`
 - [X] T005a Define explicit HTTP API Gateway integrations, routes (`GET /health`, `GET /demo-profile`, `POST /plans`), CORS configuration, and `AWS::Lambda::Permission` invoke permissions between API Gateway and Lambda in `infra/template.yaml` (depends on T005)
 - [X] T006 Curate initial ~20–30 exercises with verified metadata, `imagen_key` (`catalog/images/...`), and verified YouTube `video_url` (`https://www.youtube.com/` or `https://youtu.be/`) in `backend/catalog/exercises.json`
-- [ ] T007 [P] Prepare and upload curated exercise reference images to private S3 bucket under `catalog/images/` in `us-east-2` (documented sync steps in `infra/README.md`, depends on T005)
+- [X] T007 [P] Prepare and upload curated exercise reference images to private S3 bucket under `catalog/images/` in `us-east-2` (documented sync steps in `infra/README.md`, depends on T005)
 - [X] T008 Implement Lambda router skeleton (`/health`, `/demo-profile`, `/plans`), CORS headers, structured JSON logging without PII, and error response helpers (`400`, `422`, `500`) in `backend/src/handler.py`
 - [X] T009 [P] Implement Angular HTTP API client and Signal-based session state service in `frontend/src/app/core/api.service.ts` and `frontend/src/app/core/plan-state.service.ts`
 

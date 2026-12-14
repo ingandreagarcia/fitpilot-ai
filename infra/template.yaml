@@ -20,7 +20,7 @@ Parameters:
     Description: Enable after ml/train_and_package.py uploads ml-artifacts/model.tar.gz to S3
   BedrockModelId:
     Type: String
-    Default: amazon.nova-micro-v1:0
+    Default: us.amazon.nova-micro-v1:0
 
 Conditions:
   EnableSageMaker: !Equals [!Ref DeploySageMakerEndpoint, 'true']
@@ -72,7 +72,11 @@ Resources:
                 Effect: Allow
                 Action:
                   - bedrock:InvokeModel
-                Resource: !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}'
+                Resource:
+                  - !Sub 'arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${BedrockModelId}'
+                  - 'arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0'
+                  - 'arn:aws:bedrock:us-east-2::foundation-model/amazon.nova-micro-v1:0'
+                  - 'arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-micro-v1:0'
               - !If
                 - EnableSageMaker
                 - Sid: InvokeSageMakerEndpoint

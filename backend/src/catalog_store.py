@@ -10,8 +10,10 @@ from urllib.parse import urlparse
 
 try:
     import boto3
+    from botocore.config import Config
 except ImportError:  # pragma: no cover - local test environments without boto3
     boto3 = None  # type: ignore[assignment]
+    Config = None  # type: ignore[assignment]
 
 DEFAULT_CATALOG_PATH = Path(__file__).resolve().parent.parent / "catalog" / "exercises.json"
 PRESIGNED_TTL_SECONDS = 3600
@@ -58,7 +60,13 @@ def generate_presigned_image_url(
     region = os.environ.get("AWS_REGION_NAME", os.environ.get("AWS_REGION", "us-east-2"))
 
     if s3_client is None and bucket and boto3 is not None:
-        s3_client = boto3.client("s3", region_name=region)
+        client_kwargs: dict[str, Any] = {
+            "region_name": region,
+            "endpoint_url": f"https://s3.{region}.amazonaws.com",
+        }
+        if Config is not None:
+            client_kwargs["config"] = Config(signature_version="s3v4")
+        s3_client = boto3.client("s3", **client_kwargs)
 
     if s3_client is not None and bucket:
         return str(

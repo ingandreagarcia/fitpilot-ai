@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import copy
+import os
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.catalog_store import has_valid_multimedia, load_catalog
+from src import catalog_store
+from src.catalog_store import generate_presigned_image_url, has_valid_multimedia, load_catalog
 from src.models import ValidationError, parse_create_plan_request
 from src.planner import build_deterministic_plan, get_demo_profile_payload
 
@@ -75,6 +79,38 @@ class TestPlanner(unittest.TestCase):
         bad_ex2 = copy.deepcopy(catalog[0])
         bad_ex2["imagen_key"] = ""
         self.assertFalse(has_valid_multimedia(bad_ex2))
+
+    def test_generate_presigned_image_url_uses_regional_s3_endpoint(self) -> None:
+        captured: dict[str, object] = {}
+
+        class _FakeS3:
+            def generate_presigned_url(self, op, Params, ExpiresIn):
+                captured["op"] = op
+                captured["Params"] = Params
+                captured["ExpiresIn"] = ExpiresIn
+                return "https://my-bucket.s3.us-east-2.amazonaws.com/catalog/images/ex.svg?sig=1"
+
+        def _fake_client(service, **kwargs):
+            captured["service"] = service
+            captured["kwargs"] = kwargs
+            return _FakeS3()
+
+        fake_boto3 = SimpleNamespace(client=_fake_client)
+        with patch.object(catalog_store, "boto3", fake_boto3), patch.dict(
+            os.environ, {"AWS_REGION_NAME": "us-east-2"}
+        ):
+            url = generate_presigned_image_url(
+                "catalog/images/ex-sentadilla-corporal.svg",
+                bucket_name="my-bucket",
+                expires_in=3600,
+            )
+
+        self.assertIn("s3.us-east-2.amazonaws.com", url)
+        self.assertEqual(captured["service"], "s3")
+        kwargs = captured["kwargs"]
+        self.assertEqual(kwargs["region_name"], "us-east-2")
+        self.assertEqual(kwargs["endpoint_url"], "https://s3.us-east-2.amazonaws.com")
+        self.assertEqual(captured["ExpiresIn"], 3600)
 
 
 if __name__ == "__main__":

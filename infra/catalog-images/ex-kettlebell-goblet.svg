@@ -4,11 +4,54 @@
       <stop offset="0%" stop-color="#0f172a"/>
       <stop offset="100%" stop-color="#1e293b"/>
     </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="arr-soft" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#10b981" fill-opacity="0.85"/>
+    </marker>
   </defs>
   <rect width="480" height="320" rx="16" fill="url(#bg)"/>
-  <circle cx="240" cy="125" r="48" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-width="2.5"/>
-  <path d="M222 125 L235 138 L260 112" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="240" y="205" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="18" font-weight="700">Sentadilla Goblet con kettlebell</text>
-  <text x="240" y="234" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">CUERPO COMPLETO · INTERMEDIO</text>
-  <text x="240" y="275" text-anchor="middle" fill="#34d399" font-family="system-ui, sans-serif" font-size="11">FitPilot AI · Catálogo Verificado</text>
+  <line x1="28" y1="276" x2="452" y2="276" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+<circle cx="342" cy="196" r="88" fill="url(#glow)"/><line x1="240.0" y1="42" x2="240.0" y2="258" stroke="#334155" stroke-width="1.2" stroke-dasharray="4 4"/><path d="M 234.0 151.0 L 245.0 160.0 L 234.0 169.0" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><g opacity="0.65">
+  <line x1="114.0" y1="166.0" x2="118.0" y2="218.0" stroke="#64748b" stroke-width="11.5" stroke-linecap="round"/>
+  <line x1="118.0" y1="218.0" x2="114.0" y2="268.0" stroke="#64748b" stroke-width="9.0" stroke-linecap="round"/>
+  <line x1="114.0" y1="268.0" x2="126.0" y2="272.0" stroke="#64748b" stroke-width="7.5" stroke-linecap="round"/>
+  <line x1="116.0" y1="110.0" x2="126.0" y2="138.0" stroke="#64748b" stroke-width="8.0" stroke-linecap="round"/>
+  <line x1="126.0" y1="138.0" x2="138.0" y2="126.0" stroke="#64748b" stroke-width="7.0" stroke-linecap="round"/>
+  <line x1="118.0" y1="86.0" x2="116.0" y2="110.0" stroke="#cbd5e1" stroke-width="8.3" stroke-linecap="round"/><circle cx="118.0" cy="86.0" r="11.5" fill="#cbd5e1"/>
+  <polygon points="106.5,109.7 125.5,110.3 121.5,166.3 106.5,165.7" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="114.0" y1="166.0" x2="116.0" y2="218.0" stroke="#e2e8f0" stroke-width="12.5" stroke-linecap="round"/>
+  <line x1="116.0" y1="218.0" x2="113.0" y2="268.0" stroke="#e2e8f0" stroke-width="9.5" stroke-linecap="round"/>
+  <line x1="113.0" y1="268.0" x2="125.0" y2="272.0" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="116.0" cy="218.0" r="5.2" fill="#e2e8f0"/>
+  <circle cx="114.0" cy="166.0" r="7.5" fill="#334155"/>
+  <line x1="116.0" y1="110.0" x2="124.0" y2="140.0" stroke="#e2e8f0" stroke-width="8.5" stroke-linecap="round"/>
+  <line x1="124.0" y1="140.0" x2="136.0" y2="128.0" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="124.0" cy="140.0" r="4.2" fill="#e2e8f0"/>
+  <circle cx="136.0" cy="128.0" r="3.8" fill="#e2e8f0"/>
+  
+  </g><path d="M 136.0 126.0 A 6 6 0 0 1 148.0 126.0" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><circle cx="142.0" cy="134.0" r="8.5" fill="#10b981"/><g opacity="1.00">
+  <line x1="304.0" y1="196.0" x2="364.0" y2="208.0" stroke="#64748b" stroke-width="11.5" stroke-linecap="round"/>
+  <line x1="364.0" y1="208.0" x2="348.0" y2="268.0" stroke="#64748b" stroke-width="9.0" stroke-linecap="round"/>
+  <line x1="348.0" y1="268.0" x2="362.0" y2="272.0" stroke="#64748b" stroke-width="7.5" stroke-linecap="round"/>
+  <line x1="332.0" y1="146.0" x2="354.0" y2="174.0" stroke="#64748b" stroke-width="8.0" stroke-linecap="round"/>
+  <line x1="354.0" y1="174.0" x2="360.0" y2="154.0" stroke="#64748b" stroke-width="7.0" stroke-linecap="round"/>
+  <line x1="346.0" y1="124.0" x2="332.0" y2="146.0" stroke="#cbd5e1" stroke-width="8.3" stroke-linecap="round"/><circle cx="346.0" cy="124.0" r="11.5" fill="#cbd5e1"/>
+  <polygon points="323.7,141.4 340.3,150.6 310.5,199.7 297.5,192.3" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="304.0" y1="196.0" x2="362.0" y2="210.0" stroke="#e2e8f0" stroke-width="12.5" stroke-linecap="round"/>
+  <line x1="362.0" y1="210.0" x2="346.0" y2="268.0" stroke="#e2e8f0" stroke-width="9.5" stroke-linecap="round"/>
+  <line x1="346.0" y1="268.0" x2="360.0" y2="272.0" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="362.0" cy="210.0" r="5.2" fill="#e2e8f0"/>
+  <circle cx="304.0" cy="196.0" r="7.5" fill="#334155"/>
+  <line x1="332.0" y1="146.0" x2="352.0" y2="176.0" stroke="#e2e8f0" stroke-width="8.5" stroke-linecap="round"/>
+  <line x1="352.0" y1="176.0" x2="358.0" y2="156.0" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="352.0" cy="176.0" r="4.2" fill="#e2e8f0"/>
+  <circle cx="358.0" cy="156.0" r="3.8" fill="#e2e8f0"/>
+  <ellipse cx="338.0" cy="204.0" rx="18.0" ry="9.0" transform="rotate(12.0 338.0 204.0)" fill="#10b981" fill-opacity="0.42" stroke="#34d399" stroke-width="1.6"/><ellipse cx="306.0" cy="198.0" rx="12.0" ry="10.0" transform="rotate(0.0 306.0 198.0)" fill="#10b981" fill-opacity="0.42" stroke="#34d399" stroke-width="1.6"/>
+  </g><path d="M 360.0 152.0 A 6 6 0 0 1 372.0 152.0" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><circle cx="366.0" cy="160.0" r="8.5" fill="#10b981"/><line x1="294.0" y1="144.0" x2="294.0" y2="182.0" stroke="#34d399" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" marker-end="url(#arr)"/>
 </svg>
