@@ -40,6 +40,10 @@ FORBIDDEN_CLINICAL_TERMS = {
     "tratamiento médico",
     "tratamiento medico",
 }
+FORBIDDEN_CLINICAL_PATTERN = re.compile(
+    r"\b(?:" + "|".join(re.escape(term) for term in sorted(FORBIDDEN_CLINICAL_TERMS)) + r")\b",
+    flags=re.IGNORECASE,
+)
 FORBIDDEN_PLAN_MUTATION_PATTERNS = [
     r"cambia(r)? la frecuencia",
     r"aumenta(r)? los d[ií]as",
@@ -85,24 +89,62 @@ DEFAULT_CONSTANCY_REC = {
 }
 
 
-def validate_recommendations_payload(raw_text: str) -> list[dict[str, str]] | None:
-    """Validate Bedrock JSON output deterministically; return None if any rule fails."""
-    try:
-        cleaned = raw_text.strip()
-        if cleaned.startswith("```"):
-            cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.DOTALL).strip()
-        parsed = json.loads(cleaned)
-    except Exception:
+def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
+    """Extract a JSON object from raw model text, fenced blocks, or wrapped prose."""
+    if not isinstance(raw_text, str) or not raw_text.strip():
         return None
 
-    items = parsed.get("recomendaciones") if isinstance(parsed, dict) else None
+    text = raw_text.strip()
+
+    # 1. Try direct JSON parse first
+    try:
+        parsed = json.loads(text)
+        if isinstance(parsed, dict):
+            return parsed
+    except Exception:
+        pass
+
+    # 2. Look for markdown fenced JSON blocks anywhere in the response
+    for match in re.finditer(r"```(?:json)?\s*([\s\S]*?)\s*```", text, flags=re.IGNORECASE):
+        candidate = match.group(1).strip()
+        try:
+            parsed = json.loads(candidate)
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            continue
+
+    # 3. Scan for the first valid JSON object starting at any '{'
+    decoder = json.JSONDecoder()
+    idx = text.find("{")
+    while idx != -1:
+        try:
+            parsed, _ = decoder.raw_decode(text, idx)
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            pass
+        idx = text.find("{", idx + 1)
+
+    return None
+
+
+def validate_recommendations_with_reason(
+    raw_text: str,
+) -> tuple[list[dict[str, str]] | None, str | None]:
+    """Validate Bedrock JSON output deterministically, returning (items, rejection_reason)."""
+    parsed = _extract_json_object(raw_text)
+    if parsed is None:
+        return None, "invalid_json"
+
+    items = parsed.get("recomendaciones")
     if not isinstance(items, list) or not (3 <= len(items) <= 5):
-        return None
+        return None, "invalid_count"
 
     validated: list[dict[str, str]] = []
     for item in items:
         if not isinstance(item, dict):
-            return None
+            return None, "invalid_item_schema"
         titulo = item.get("titulo")
         categoria = item.get("categoria")
         detalle = item.get("detalle")
@@ -111,26 +153,37 @@ def validate_recommendations_payload(raw_text: str) -> list[dict[str, str]] | No
             or not isinstance(detalle, str)
             or not titulo.strip()
             or not detalle.strip()
-            or len(titulo) > 80
-            or len(detalle) > 280
-            or categoria not in ALLOWED_CATEGORIES
         ):
-            return None
+            return None, "invalid_item_schema"
 
-        combined = f"{titulo} {detalle}".lower()
-        if any(term in combined for term in FORBIDDEN_CLINICAL_TERMS):
-            return None
+        titulo_clean = titulo.strip()
+        detalle_clean = detalle.strip()
+        if len(titulo_clean) > 80 or len(detalle_clean) > 280:
+            return None, "invalid_length"
+
+        if categoria not in ALLOWED_CATEGORIES:
+            return None, "invalid_category"
+
+        combined = f"{titulo_clean} {detalle_clean}".lower()
+        if FORBIDDEN_CLINICAL_PATTERN.search(combined):
+            return None, "forbidden_term"
         if any(re.search(pat, combined) for pat in FORBIDDEN_PLAN_MUTATION_PATTERNS):
-            return None
+            return None, "plan_mutation"
 
         validated.append(
             {
-                "titulo": titulo.strip(),
+                "titulo": titulo_clean,
                 "categoria": categoria,
-                "detalle": detalle.strip(),
+                "detalle": detalle_clean,
             }
         )
-    return validated
+    return validated, None
+
+
+def validate_recommendations_payload(raw_text: str) -> list[dict[str, str]] | None:
+    """Validate Bedrock JSON output deterministically; return None if any rule fails."""
+    items, _ = validate_recommendations_with_reason(raw_text)
+    return items
 
 
 def deterministic_fallback_recommendations(req: CreatePlanRequest) -> dict[str, Any]:
@@ -171,11 +224,15 @@ def _build_prompt(req: CreatePlanRequest, plan: dict[str, Any]) -> str:
     }
     return (
         "Eres un asistente de organización y constancia para entrenamiento físico en español. "
-        "NO des diagnósticos médicos, NO des consejos de nutrición ni dietas, NO cambies frecuencia, "
-        "duración ni ejercicios del plan, y NO incluyas URLs. "
-        "Responde ÚNICAMENTE con JSON válido usando el formato: "
-        '{"recomendaciones":[{"titulo":"...","categoria":"organizacion_horarios|manejo_barreras|constancia","detalle":"..."}]} '
-        f"con entre 3 y 5 recomendaciones prácticas para este contexto: {json.dumps(context, ensure_ascii=False)}"
+        "Reglas estrictas: "
+        "1) NO des diagnósticos médicos, tratamientos ni consejos de nutrición o dietas. "
+        "2) NO sugieras cambiar la frecuencia semanal, duración máxima ni ejercicios del plan, y NO incluyas URLs. "
+        "3) Devuelve ÚNICAMENTE un objeto JSON válido sin texto adicional ni bloques markdown (```). "
+        '4) Usa exactamente la estructura {"recomendaciones":[{"titulo":"...","categoria":"...","detalle":"..."}]} '
+        "con entre 3 y 5 recomendaciones prácticas. "
+        "5) Cada 'categoria' debe ser exactamente 'organizacion_horarios', 'manejo_barreras' o 'constancia'. "
+        "6) Cada 'titulo' debe tener máximo 60 caracteres y cada 'detalle' máximo 220 caracteres (1 o 2 frases concretas). "
+        f"Contexto del plan: {json.dumps(context, ensure_ascii=False)}"
     )
 
 
@@ -185,7 +242,7 @@ def generate_recommendations(
     bedrock_client: Any = None,
 ) -> dict[str, Any]:
     """Invoke Amazon Nova Micro within 10s budget with strict deterministic validation."""
-    model_id = os.environ.get("BEDROCK_MODEL_ID", "amazon.nova-micro-v1:0").strip()
+    model_id = os.environ.get("BEDROCK_MODEL_ID", "us.amazon.nova-micro-v1:0").strip()
     region = os.environ.get("AWS_REGION_NAME", os.environ.get("AWS_REGION", "us-east-2"))
     timeout_s = int(os.environ.get("BEDROCK_TIMEOUT_SECONDS", "10"))
 
@@ -200,12 +257,23 @@ def generate_recommendations(
         response = bedrock_client.converse(
             modelId=model_id,
             messages=[{"role": "user", "content": [{"text": prompt}]}],
-            inferenceConfig={"maxTokens": 500, "temperature": 0.3},
+            inferenceConfig={"maxTokens": 900, "temperature": 0.2},
         )
         text = response["output"]["message"]["content"][0]["text"]
-        validated = validate_recommendations_payload(text)
+        stop_reason = response.get("stopReason")
+        validated, reason = validate_recommendations_with_reason(text)
         if validated is None:
-            logger.warning("Bedrock output rejected by deterministic validator")
+            logger.warning(
+                json.dumps(
+                    {
+                        "event": "bedrock_output_rejected",
+                        "reason": reason,
+                        "stop_reason": stop_reason,
+                        "output_chars": len(text) if isinstance(text, str) else 0,
+                    },
+                    ensure_ascii=False,
+                )
+            )
             return deterministic_fallback_recommendations(req)
         return {"origen": "bedrock_nova_micro", "items": validated}
     except Exception as exc:
