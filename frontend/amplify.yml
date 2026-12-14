@@ -1,0 +1,22 @@
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - npm ci
+        build:
+          commands:
+            - |
+              if [ -n "$API_BASE_URL" ]; then
+                sed -i "s|window.__FITPILOT_API_URL__ = window.__FITPILOT_API_URL__ || '';|window.__FITPILOT_API_URL__ = '${API_BASE_URL}';|" src/index.html
+              fi
+            - npm run build
+      artifacts:
+        baseDirectory: dist/fitpilot-ai-frontend/browser
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*

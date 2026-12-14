@@ -1,0 +1,257 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  FitPilot AI MVP Infrastructure (us-east-2).
+  Base stack: Private S3 (catalog/images & ml-artifacts), Least-Privilege IAM,
+  Python 3.12 Lambda, HTTP API Gateway with explicit routes/permissions.
+  SageMaker Serverless Endpoint is enabled via DeploySageMakerEndpoint=true after model training.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: mvp
+  AllowedOrigin:
+    Type: String
+    Default: '*'
+    Description: CORS origin (set Amplify URL in production)
+  DeploySageMakerEndpoint:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Enable after ml/train_and_package.py uploads ml-artifacts/model.tar.gz to S3
+  BedrockModelId:
+    Type: String
+    Default: amazon.nova-micro-v1:0
+
+Conditions:
+  EnableSageMaker: !Equals [!Ref DeploySageMakerEndpoint, 'true']
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # T005: Private S3 Bucket (catalog/images/ & ml-artifacts/ only)
+  # ---------------------------------------------------------------------------
+  FitPilotBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'fitpilot-ai-${EnvironmentName}-${AWS::AccountId}-${AWS::Region}'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  # ---------------------------------------------------------------------------
+  # T005: Least-Privilege IAM Role for Lambda
+  # ---------------------------------------------------------------------------
+  FitPilotLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: FitPilotLeastPrivilegePolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadCatalogImagesForPresigning
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                Resource: !Sub '${FitPilotBucket.Arn}/catalog/images/*'
+              - Sid: InvokeBedrockNovaMicro
+                Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource: !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}'
+              - !If
+                - EnableSageMaker
+                - Sid: InvokeSageMakerEndpoint
+                  Effect: Allow
+                  Action:
+                    - sagemaker:InvokeEndpoint
+                  Resource: !Sub 'arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/fitpilot-adherence-${EnvironmentName}'
+                - !Ref AWS::NoValue
+
+  # ---------------------------------------------------------------------------
+  # T005: Python 3.12 Lambda Function (Timeout: 25s)
+  # ---------------------------------------------------------------------------
+  FitPilotApiFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub 'fitpilot-api-${EnvironmentName}'
+      Runtime: python3.12
+      Handler: src.handler.lambda_handler
+      Role: !GetAtt FitPilotLambdaRole.Arn
+      Timeout: 25
+      MemorySize: 512
+      Code:
+        ZipFile: |
+          import json
+          def lambda_handler(event, context):
+              return {"statusCode": 200, "body": json.dumps({"status": "bootstrap"})}
+      Environment:
+        Variables:
+          AWS_REGION_NAME: !Ref AWS::Region
+          ALLOWED_ORIGIN: !Ref AllowedOrigin
+          S3_BUCKET_NAME: !Ref FitPilotBucket
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          SAGEMAKER_ENDPOINT_NAME: !If
+            - EnableSageMaker
+            - !Sub 'fitpilot-adherence-${EnvironmentName}'
+            - ''
+          PRESIGNED_URL_TTL_SECONDS: '3600'
+          SAGEMAKER_TIMEOUT_SECONDS: '10'
+          BEDROCK_TIMEOUT_SECONDS: '10'
+
+  # ---------------------------------------------------------------------------
+  # T005 & T005a: HTTP API Gateway, Integrations, Routes & Invoke Permissions
+  # ---------------------------------------------------------------------------
+  FitPilotHttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub 'fitpilot-http-api-${EnvironmentName}'
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+        MaxAge: 3600
+
+  FitPilotLambdaIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref FitPilotHttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FitPilotApiFunction.Arn}/invocations'
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 29000
+
+  RouteHealth:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref FitPilotHttpApi
+      RouteKey: 'GET /health'
+      Target: !Sub 'integrations/${FitPilotLambdaIntegration}'
+
+  RouteDemoProfile:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref FitPilotHttpApi
+      RouteKey: 'GET /demo-profile'
+      Target: !Sub 'integrations/${FitPilotLambdaIntegration}'
+
+  RouteCreatePlan:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref FitPilotHttpApi
+      RouteKey: 'POST /plans'
+      Target: !Sub 'integrations/${FitPilotLambdaIntegration}'
+
+  FitPilotApiStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref FitPilotHttpApi
+      StageName: '$default'
+      AutoDeploy: true
+
+  FitPilotLambdaInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FitPilotApiFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${FitPilotHttpApi}/*/*'
+
+  # ---------------------------------------------------------------------------
+  # T022a: SageMaker Serverless Inference (Enabled after model.tar.gz upload)
+  # ---------------------------------------------------------------------------
+  SageMakerExecutionRole:
+    Type: AWS::IAM::Role
+    Condition: EnableSageMaker
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: sagemaker.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ReadModelArtifactsFromS3
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                Resource: !Sub '${FitPilotBucket.Arn}/ml-artifacts/*'
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                  - ecr:GetAuthorizationToken
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:BatchGetImage
+                Resource: '*'
+
+  FitPilotSageMakerModel:
+    Type: AWS::SageMaker::Model
+    Condition: EnableSageMaker
+    Properties:
+      ModelName: !Sub 'fitpilot-xgboost-${EnvironmentName}'
+      ExecutionRoleArn: !GetAtt SageMakerExecutionRole.Arn
+      PrimaryContainer:
+        # AWS SageMaker built-in XGBoost 1.7-1 image in us-east-2
+        Image: '257758044811.dkr.ecr.us-east-2.amazonaws.com/sagemaker-xgboost:1.7-1'
+        ModelDataUrl: !Sub 's3://${FitPilotBucket}/ml-artifacts/model.tar.gz'
+
+  FitPilotSageMakerEndpointConfig:
+    Type: AWS::SageMaker::EndpointConfig
+    Condition: EnableSageMaker
+    Properties:
+      EndpointConfigName: !Sub 'fitpilot-serverless-cfg-${EnvironmentName}'
+      ProductionVariants:
+        - VariantName: AllTraffic
+          ModelName: !GetAtt FitPilotSageMakerModel.ModelName
+          ServerlessConfig:
+            MemorySizeInMB: 1024
+            MaxConcurrency: 3
+
+  FitPilotSageMakerEndpoint:
+    Type: AWS::SageMaker::Endpoint
+    Condition: EnableSageMaker
+    Properties:
+      EndpointName: !Sub 'fitpilot-adherence-${EnvironmentName}'
+      EndpointConfigName: !GetAtt FitPilotSageMakerEndpointConfig.EndpointConfigName
+
+Outputs:
+  ApiEndpointUrl:
+    Description: Base URL of HTTP API Gateway
+    Value: !Sub 'https://${FitPilotHttpApi}.execute-api.${AWS::Region}.amazonaws.com'
+  BucketName:
+    Description: Private S3 bucket for catalog/images and ml-artifacts
+    Value: !Ref FitPilotBucket
+  LambdaFunctionName:
+    Description: Lambda function name for code deployment
+    Value: !Ref FitPilotApiFunction
+  SageMakerEndpointName:
+    Condition: EnableSageMaker
+    Description: SageMaker Serverless endpoint name
+    Value: !GetAtt FitPilotSageMakerEndpoint.EndpointName

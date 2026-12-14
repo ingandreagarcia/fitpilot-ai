@@ -203,20 +203,27 @@ components:
             $ref: '#/components/schemas/SemanaPlan'
         estimacion_adherencia:
           type: object
-          required: [indicador_numerico, categoria_orientativa, origen, aviso_transparencia]
+          required: [estado, indicador_numerico, categoria_orientativa, origen, aviso_transparencia]
           properties:
+            estado:
+              type: string
+              enum: [disponible, no_disponible]
             indicador_numerico:
               type: integer
-              minimum: 0
-              maximum: 100
+              nullable: true
+              minimum: 5
+              maximum: 95
             categoria_orientativa:
               type: string
-              enum: [Baja, Media, Alta]
+              enum: [Baja, Media, Alta, No disponible]
             origen:
               type: string
-              enum: [sagemaker_xgboost, respaldo_determinista]
+              enum: [sagemaker_xgboost, no_disponible]
             aviso_transparencia:
               type: string
+            mensaje_estado:
+              type: string
+              nullable: true
         recomendaciones:
           type: object
           required: [origen, items]

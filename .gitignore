@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+*.log
+npm-debug.log*
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# ML artifacts (large binaries)
+ml/model.tar.gz
+ml/synthetic_data.csv
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/

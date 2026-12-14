@@ -23,10 +23,10 @@ description: "Actionable, dependency-ordered task list for FitPilot AI MVP"
 
 **Purpose**: Inicializar estructura del repositorio (`infra/`, `ml/`, `backend/`, `frontend/`) sin código de negocio aún.
 
-- [ ] T001 Create root project directories `infra/`, `ml/`, `backend/catalog/`, `backend/src/`, `backend/tests/`, and `frontend/` per `plan.md`
-- [ ] T002 Initialize Python backend project with `boto3` and `pytest` dependencies in `backend/requirements.txt` and `backend/requirements-dev.txt`
-- [ ] T003 [P] Initialize ML offline environment with `xgboost`, `scikit-learn`, and `pandas` dependencies in `ml/requirements.txt`
-- [ ] T004 [P] Initialize Angular 22 standalone application with Signals and Reactive Forms support in `frontend/package.json` and `frontend/angular.json`
+- [X] T001 Create root project directories `infra/`, `ml/`, `backend/catalog/`, `backend/src/`, `backend/tests/`, and `frontend/` per `plan.md`
+- [X] T002 Initialize Python backend project with `boto3` and `pytest` dependencies in `backend/requirements.txt` and `backend/requirements-dev.txt`
+- [X] T003 [P] Initialize ML offline environment with `xgboost`, `scikit-learn`, and `pandas` dependencies in `ml/requirements.txt`
+- [X] T004 [P] Initialize Angular 22 standalone application with Signals and Reactive Forms support in `frontend/package.json` and `frontend/angular.json`
 
 ---
 
@@ -36,12 +36,12 @@ description: "Actionable, dependency-ordered task list for FitPilot AI MVP"
 
 **⚠️ CRITICAL**: Ninguna historia de usuario puede completarse ni probarse end-to-end sin esta fase.
 
-- [ ] T005 Define base AWS CloudFormation template for `us-east-2` creating private S3 bucket (`BlockPublicAcls: true`, `BlockPublicPolicy: true` for `catalog/images/` and `ml-artifacts/`), least-privilege IAM roles (S3 read/presign, Bedrock `InvokeModel`, CloudWatch Logs), Python 3.12 Lambda function (`Timeout: 25` s), and HTTP API Gateway (`Timeout: 29` s) — without SageMaker endpoint yet — in `infra/template.yaml`
-- [ ] T005a Define explicit HTTP API Gateway integrations, routes (`GET /health`, `GET /demo-profile`, `POST /plans`), CORS configuration, and `AWS::Lambda::Permission` invoke permissions between API Gateway and Lambda in `infra/template.yaml` (depends on T005)
-- [ ] T006 Curate initial ~20–30 exercises with verified metadata, `imagen_key` (`catalog/images/...`), and verified YouTube `video_url` (`https://www.youtube.com/` or `https://youtu.be/`) in `backend/catalog/exercises.json`
+- [X] T005 Define base AWS CloudFormation template for `us-east-2` creating private S3 bucket (`BlockPublicAcls: true`, `BlockPublicPolicy: true` for `catalog/images/` and `ml-artifacts/`), least-privilege IAM roles (S3 read/presign, Bedrock `InvokeModel`, CloudWatch Logs), Python 3.12 Lambda function (`Timeout: 25` s), and HTTP API Gateway (`Timeout: 29` s) — without SageMaker endpoint yet — in `infra/template.yaml`
+- [X] T005a Define explicit HTTP API Gateway integrations, routes (`GET /health`, `GET /demo-profile`, `POST /plans`), CORS configuration, and `AWS::Lambda::Permission` invoke permissions between API Gateway and Lambda in `infra/template.yaml` (depends on T005)
+- [X] T006 Curate initial ~20–30 exercises with verified metadata, `imagen_key` (`catalog/images/...`), and verified YouTube `video_url` (`https://www.youtube.com/` or `https://youtu.be/`) in `backend/catalog/exercises.json`
 - [ ] T007 [P] Prepare and upload curated exercise reference images to private S3 bucket under `catalog/images/` in `us-east-2` (documented sync steps in `infra/README.md`, depends on T005)
-- [ ] T008 Implement Lambda router skeleton (`/health`, `/demo-profile`, `/plans`), CORS headers, structured JSON logging without PII, and error response helpers (`400`, `422`, `500`) in `backend/src/handler.py`
-- [ ] T009 [P] Implement Angular HTTP API client and Signal-based session state service in `frontend/src/app/core/api.service.ts` and `frontend/src/app/core/plan-state.service.ts`
+- [X] T008 Implement Lambda router skeleton (`/health`, `/demo-profile`, `/plans`), CORS headers, structured JSON logging without PII, and error response helpers (`400`, `422`, `500`) in `backend/src/handler.py`
+- [X] T009 [P] Implement Angular HTTP API client and Signal-based session state service in `frontend/src/app/core/api.service.ts` and `frontend/src/app/core/plan-state.service.ts`
 
 **Checkpoint**: Infraestructura base CloudFormation lista (S3, IAM, Lambda, API Gateway con rutas/permisos), catálogo curado e imágenes en S3 privado, y esqueleto API/Frontend en su lugar.
 
@@ -55,18 +55,18 @@ description: "Actionable, dependency-ordered task list for FitPilot AI MVP"
 
 ### Tests for User Story 1
 
-- [ ] T010 [P] [US1] Write unit tests for `PerfilUsuario`, `RestriccionesProfesionales` (`frecuencia_semanal_objetivo <= frecuencia_semanal_maxima`, `frecuencia_semanal_objetivo <= dias_disponibles_semana` -> `422`), controlled `422` error when compatible exercises are insufficient without relaxing restrictions, and deterministic plan builder + multimedia filter in `backend/tests/test_planner.py`
-- [ ] T011 [P] [US1] Write API contract tests for `GET /health`, `GET /demo-profile`, and `POST /plans` (`200`, `400`, `422`) in `backend/tests/test_api_handlers.py`
+- [X] T010 [P] [US1] Write unit tests for `PerfilUsuario`, `RestriccionesProfesionales` (`frecuencia_semanal_objetivo <= frecuencia_semanal_maxima`, `frecuencia_semanal_objetivo <= dias_disponibles_semana` -> `422`), controlled `422` error when compatible exercises are insufficient without relaxing restrictions, and deterministic plan builder + multimedia filter in `backend/tests/test_planner.py`
+- [X] T011 [P] [US1] Write API contract tests for `GET /health`, `GET /demo-profile`, and `POST /plans` (`200`, `400`, `422`) in `backend/tests/test_api_handlers.py`
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Implement input validation models (`PerfilUsuario`: `edad` optional `14..100`, `nivel_experiencia`, `objetivo`, `lugar_entrenamiento`, `dias_disponibles_semana` `1..7`, `tiempo_max_sesion_min` `15..180`, `equipamiento_disponible`, `motivacion` `1..10`, `barreras_principales` `1..4`; `RestriccionesProfesionales`: `frecuencia_semanal_objetivo` `1..7`, `frecuencia_semanal_maxima`, `duracion_max_sesion_min` `15..180`, `tipos_ejercicio_permitidos`, `tipos_ejercicio_excluidos`, `observaciones_adicionales` max 500 chars; `duracion_semanas` `1..4`) in `backend/src/models.py`
-- [ ] T013 [P] [US1] Implement packaged catalog loader (`backend/catalog/exercises.json`), multimedia completeness validator (`activo == true`, non-empty `imagen_key`, valid YouTube `video_url`), and S3 presigned URL generator (`ExpiresIn=3600`) in `backend/src/catalog_store.py`
-- [ ] T014 [US1] Implement deterministic plan builder respecting `frecuencia_semanal_objetivo`, `duracion_max_sesion_min`, `tiempo_max_sesion_min`, `tipos_ejercicio_permitidos` (or compatible catalog subset when omitted), `tipos_ejercicio_excluidos`, `equipamiento_disponible`, and `lugar_entrenamiento` — returning a controlled `HTTP 422` error in Spanish when compatible exercises are insufficient without relaxing restrictions or inventing exercises — plus `/demo-profile` payload in `backend/src/planner.py` (depends on T012, T013)
-- [ ] T015 [US1] Wire `GET /health`, `GET /demo-profile`, and `POST /plans` (plan generation portion) in `backend/src/handler.py` (depends on T008, T014)
-- [ ] T016 [P] [US1] Build standalone Angular Reactive Form component for `PerfilUsuario`, `RestriccionesProfesionales`, `duracion_semanas` (`1..4`), and "Cargar perfil de demostración" button in `frontend/src/app/features/profile-form/profile-form.component.ts`
-- [ ] T017 [US1] Build standalone Angular plan view component displaying weekly sessions, exercise details, S3 presigned reference image (`imagen_url`), and clickable YouTube demo link (`video_url`) during current session in `frontend/src/app/features/plan-view/plan-view.component.ts` (depends on T009)
-- [ ] T018 [US1] Configure Angular routes and connect `profile-form` → `POST /plans` → `plan-view` with Spanish validation/error messages (`422` incompatibility alerts) in `frontend/src/app/app.routes.ts` (depends on T016, T017)
+- [X] T012 [P] [US1] Implement input validation models (`PerfilUsuario`: `edad` optional `14..100`, `nivel_experiencia`, `objetivo`, `lugar_entrenamiento`, `dias_disponibles_semana` `1..7`, `tiempo_max_sesion_min` `15..180`, `equipamiento_disponible`, `motivacion` `1..10`, `barreras_principales` `1..4`; `RestriccionesProfesionales`: `frecuencia_semanal_objetivo` `1..7`, `frecuencia_semanal_maxima`, `duracion_max_sesion_min` `15..180`, `tipos_ejercicio_permitidos`, `tipos_ejercicio_excluidos`, `observaciones_adicionales` max 500 chars; `duracion_semanas` `1..4`) in `backend/src/models.py`
+- [X] T013 [P] [US1] Implement packaged catalog loader (`backend/catalog/exercises.json`), multimedia completeness validator (`activo == true`, non-empty `imagen_key`, valid YouTube `video_url`), and S3 presigned URL generator (`ExpiresIn=3600`) in `backend/src/catalog_store.py`
+- [X] T014 [US1] Implement deterministic plan builder respecting `frecuencia_semanal_objetivo`, `duracion_max_sesion_min`, `tiempo_max_sesion_min`, `tipos_ejercicio_permitidos` (or compatible catalog subset when omitted), `tipos_ejercicio_excluidos`, `equipamiento_disponible`, and `lugar_entrenamiento` — returning a controlled `HTTP 422` error in Spanish when compatible exercises are insufficient without relaxing restrictions or inventing exercises — plus `/demo-profile` payload in `backend/src/planner.py` (depends on T012, T013)
+- [X] T015 [US1] Wire `GET /health`, `GET /demo-profile`, and `POST /plans` (plan generation portion) in `backend/src/handler.py` (depends on T008, T014)
+- [X] T016 [P] [US1] Build standalone Angular Reactive Form component for `PerfilUsuario`, `RestriccionesProfesionales`, `duracion_semanas` (`1..4`), and "Cargar perfil de demostración" button in `frontend/src/app/features/profile-form/profile-form.component.ts`
+- [X] T017 [US1] Build standalone Angular plan view component displaying weekly sessions, exercise details, S3 presigned reference image (`imagen_url`), and clickable YouTube demo link (`video_url`) during current session in `frontend/src/app/features/plan-view/plan-view.component.ts` (depends on T009)
+- [X] T018 [US1] Configure Angular routes and connect `profile-form` → `POST /plans` → `plan-view` with Spanish validation/error messages (`422` incompatibility alerts) in `frontend/src/app/app.routes.ts` (depends on T016, T017)
 
 **Checkpoint**: User Story 1 es funcional e independiente: el plan determinista con imágenes S3 y videos YouTube funciona end-to-end.
 
@@ -80,18 +80,18 @@ description: "Actionable, dependency-ordered task list for FitPilot AI MVP"
 
 ### Tests for User Story 2
 
-- [ ] T019 [P] [US2] Write unit tests for Bedrock deterministic validator (JSON schema, `3..5` items, clinical/nutritional keyword rejection, URL rejection, plan-mutation rejection) and Bedrock fallback in `backend/tests/test_bedrock_validator.py`
-- [ ] T020 [P] [US2] Write unit tests for SageMaker 12-feature CSV payload builder, `[0.05, 0.95]` clipping to `5..95` (`Baja`/`Media`/`Alta`) when estimation is available, and clear differentiation of unavailable estimation (`estado: "no_disponible"`, `indicador_numerico: null`, without inventing scores) on SageMaker failure/timeout in `backend/tests/test_sagemaker_client.py`
+- [X] T019 [P] [US2] Write unit tests for Bedrock deterministic validator (JSON schema, `3..5` items, clinical/nutritional keyword rejection, URL rejection, plan-mutation rejection) and Bedrock fallback in `backend/tests/test_bedrock_validator.py`
+- [X] T020 [P] [US2] Write unit tests for SageMaker 12-feature CSV payload builder, `[0.05, 0.95]` clipping to `5..95` (`Baja`/`Media`/`Alta`) when estimation is available, and clear differentiation of unavailable estimation (`estado: "no_disponible"`, `indicador_numerico: null`, without inventing scores) on SageMaker failure/timeout in `backend/tests/test_sagemaker_client.py`
 
 ### Implementation for User Story 2
 
-- [ ] T021 [P] [US2] Implement reproducible synthetic dataset generator (~2,500 rows, `seed=42`, 12 features, binary `{0, 1}` target) in `ml/generate_synthetic_data.py` and document assumptions/distributions in `ml/README.md`
-- [ ] T022 [US2] Implement XGBoost (`reg:squarederror`) training, validation split evaluation with metrics (RMSE, ROC-AUC/accuracy), documentation of synthetic dataset limitations in `ml/README.md` before packaging, and `model.tar.gz` packaging + upload to `s3://<bucket>/ml-artifacts/` in `ml/train_and_package.py` (depends on T005, T021)
-- [ ] T022a [US2] Add SageMaker Model, Serverless EndpointConfig (`MemorySizeInMB: 1024`, `MaxConcurrency: 3`), Endpoint (`us-east-2`), and Lambda `sagemaker:InvokeEndpoint` IAM permission to `infra/template.yaml` pointing to `s3://<bucket>/ml-artifacts/model.tar.gz` (depends on T005, T022)
-- [ ] T023 [US2] Implement SageMaker Serverless Runtime client (`us-east-2`, `10 s` timeout budget, 12-feature `text/csv`, `clip(y_hat, 0.05, 0.95)` -> `indicador_numerico` `5..95` + `categoria_orientativa`, fixed `aviso_transparencia`) clearly differentiating available estimation vs. unavailable estimation on failure/timeout (`indicador_numerico: null`, `categoria_orientativa: "No disponible"`, without inventing scores) in `backend/src/sagemaker_client.py` (depends on T020, T022a)
-- [ ] T024 [P] [US2] Implement Amazon Bedrock Converse client (`amazon.nova-micro-v1:0`, `us-east-2`, `10 s` timeout budget, sanitized Spanish context), strict deterministic output validator, and independent deterministic fallback (`origen: "respaldo_determinista"`) in `backend/src/bedrock_client.py` (depends on T019)
-- [ ] T025 [US2] Integrate `sagemaker_client` and `bedrock_client` into `POST /plans` orchestrator in `backend/src/handler.py` enforcing overall Lambda (`25 s`) and `POST /plans` (`< 25 s`) time budgets, executing SageMaker (`<= 10 s`) and Bedrock (`<= 10 s`) in parallel via `ThreadPoolExecutor` when viable so external timeouts never block returning the deterministic plan (depends on T015, T023, T024)
-- [ ] T026 [US2] Update `plan-view` Angular component to render `estimacion_adherencia` (both when available with numeric indicator, orientative category, and synthetic-data notice, and when unavailable due to SageMaker fallback without showing invented numbers) and 3–5 `recomendaciones` cards in `frontend/src/app/features/plan-view/plan-view.component.ts` (depends on T017, T025)
+- [X] T021 [P] [US2] Implement reproducible synthetic dataset generator (~2,500 rows, `seed=42`, 12 features, binary `{0, 1}` target) in `ml/generate_synthetic_data.py` and document assumptions/distributions in `ml/README.md`
+- [X] T022 [US2] Implement XGBoost (`reg:squarederror`) training, validation split evaluation with metrics (RMSE, ROC-AUC/accuracy), documentation of synthetic dataset limitations in `ml/README.md` before packaging, and `model.tar.gz` packaging + upload to `s3://<bucket>/ml-artifacts/` in `ml/train_and_package.py` (depends on T005, T021)
+- [X] T022a [US2] Add SageMaker Model, Serverless EndpointConfig (`MemorySizeInMB: 1024`, `MaxConcurrency: 3`), Endpoint (`us-east-2`), and Lambda `sagemaker:InvokeEndpoint` IAM permission to `infra/template.yaml` pointing to `s3://<bucket>/ml-artifacts/model.tar.gz` (depends on T005, T022)
+- [X] T023 [US2] Implement SageMaker Serverless Runtime client (`us-east-2`, `10 s` timeout budget, 12-feature `text/csv`, `clip(y_hat, 0.05, 0.95)` -> `indicador_numerico` `5..95` + `categoria_orientativa`, fixed `aviso_transparencia`) clearly differentiating available estimation vs. unavailable estimation on failure/timeout (`indicador_numerico: null`, `categoria_orientativa: "No disponible"`, without inventing scores) in `backend/src/sagemaker_client.py` (depends on T020, T022a)
+- [X] T024 [P] [US2] Implement Amazon Bedrock Converse client (`amazon.nova-micro-v1:0`, `us-east-2`, `10 s` timeout budget, sanitized Spanish context), strict deterministic output validator, and independent deterministic fallback (`origen: "respaldo_determinista"`) in `backend/src/bedrock_client.py` (depends on T019)
+- [X] T025 [US2] Integrate `sagemaker_client` and `bedrock_client` into `POST /plans` orchestrator in `backend/src/handler.py` enforcing overall Lambda (`25 s`) and `POST /plans` (`< 25 s`) time budgets, executing SageMaker (`<= 10 s`) and Bedrock (`<= 10 s`) in parallel via `ThreadPoolExecutor` when viable so external timeouts never block returning the deterministic plan (depends on T015, T023, T024)
+- [X] T026 [US2] Update `plan-view` Angular component to render `estimacion_adherencia` (both when available with numeric indicator, orientative category, and synthetic-data notice, and when unavailable due to SageMaker fallback without showing invented numbers) and 3–5 `recomendaciones` cards in `frontend/src/app/features/plan-view/plan-view.component.ts` (depends on T017, T025)
 
 **Checkpoint**: User Stories 1 y 2 completas; flujo completo del MVP operativo con SageMaker, Bedrock, ejecución paralela/presupuestos de tiempo, validaciones y respaldos diferenciados.
 
@@ -101,12 +101,12 @@ description: "Actionable, dependency-ordered task list for FitPilot AI MVP"
 
 **Purpose**: Despliegue separado de infraestructura, verificación de servicios en `us-east-2`, pruebas end-to-end de `quickstart.md`, documentación pública y entregables de la hackathon.
 
-- [ ] T027 [P] Configure AWS Amplify hosting build settings (`amplify.yml`) and environment API URL for Angular 22 frontend in `frontend/amplify.yml`
+- [X] T027 [P] Configure AWS Amplify hosting build settings (`amplify.yml`) and environment API URL for Angular 22 frontend in `frontend/amplify.yml`
 - [ ] T028a Deploy CloudFormation stack (`infra/template.yaml`) and AWS Amplify frontend in `us-east-2` (depends on T005a, T022a, T025, T027)
 - [ ] T028b Verify deployed AWS services in `us-east-2`: private S3 bucket & `catalog/images/`, API Gateway -> Lambda `/health` and `/demo-profile`, Bedrock `amazon.nova-micro-v1:0` model access, and SageMaker Serverless endpoint `InService` status (depends on T028a)
 - [ ] T028c Run end-to-end validation scenarios from `specs/001-fitpilot-mvp/quickstart.md` against the deployed public web URL (depends on T028b)
-- [ ] T029 [P] Write public GitHub `README.md` documenting FitPilot AI architecture (`us-east-2`), AWS services, clinical limits, synthetic binary `{0, 1}` dataset transparency/limitations, and setup/demo instructions in `README.md`
-- [ ] T030 Execute full `pytest` and Angular unit test suites and verify zero secrets or out-of-scope features before final demo recording
+- [X] T029 [P] Write public GitHub `README.md` documenting FitPilot AI architecture (`us-east-2`), AWS services, clinical limits, synthetic binary `{0, 1}` dataset transparency/limitations, and setup/demo instructions in `README.md`
+- [X] T030 Execute full `pytest` and Angular unit test suites and verify zero secrets or out-of-scope features before final demo recording
 
 ---
 
