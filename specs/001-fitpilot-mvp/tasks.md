@@ -102,7 +102,7 @@ description: "Actionable, dependency-ordered task list for FitPilot AI MVP"
 **Purpose**: Despliegue separado de infraestructura, verificación de servicios en `us-east-2`, pruebas end-to-end de `quickstart.md`, documentación pública y entregables de la hackathon.
 
 - [X] T027 [P] Configure AWS Amplify hosting build settings (`amplify.yml`) and environment API URL for Angular 22 frontend in `frontend/amplify.yml`
-- [ ] T028a Deploy CloudFormation stack (`infra/template.yaml`) and AWS Amplify frontend in `us-east-2` (depends on T005a, T022a, T025, T027)
+- [ ] T028a Deploy CloudFormation stack (`infra/template.yaml`) and AWS Amplify frontend in `us-east-2` (depends on T005a, T022a, T025, T027) — *CloudFormation stack deployed in us-east-2 (S3, IAM, Lambda, API Gateway, SageMaker InService); local Amplify monorepo config (amplify.yml) & Angular 22 production build verified; pending authorized AWS Amplify deployment*
 - [ ] T028b Verify deployed AWS services in `us-east-2`: private S3 bucket & `catalog/images/`, API Gateway -> Lambda `/health` and `/demo-profile`, Bedrock `amazon.nova-micro-v1:0` model access, and SageMaker Serverless endpoint `InService` status (depends on T028a)
 - [ ] T028c Run end-to-end validation scenarios from `specs/001-fitpilot-mvp/quickstart.md` against the deployed public web URL (depends on T028b)
 - [X] T029 [P] Write public GitHub `README.md` documenting FitPilot AI architecture (`us-east-2`), AWS services, clinical limits, synthetic binary `{0, 1}` dataset transparency/limitations, and setup/demo instructions in `README.md`

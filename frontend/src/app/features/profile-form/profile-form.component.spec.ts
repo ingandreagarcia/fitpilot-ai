@@ -119,4 +119,39 @@ describe('ProfileFormComponent', () => {
 
     expect(navSpy).toHaveBeenCalledWith(['/plan']);
   });
+
+  it('validates barreras_principales count 1..4 and normalizes empty optional fields to null', () => {
+    apiSpy.createPlan.and.returnValue(of({ plan_id: 'plan-norm' } as PlanResponse));
+    const fixture = TestBed.createComponent(ProfileFormComponent);
+    const component = fixture.componentInstance;
+
+    const barrerasCtrl = component.form.controls.perfil.controls.barreras_principales;
+    barrerasCtrl.setValue([]);
+    expect(barrerasCtrl.valid).toBeFalse();
+
+    barrerasCtrl.setValue([
+      'falta_tiempo',
+      'fatiga_energia',
+      'falta_espacio_equipo',
+      'olvido_organizacion',
+      'desmotivacion',
+    ]);
+    expect(barrerasCtrl.valid).toBeFalse();
+
+    barrerasCtrl.setValue(['falta_tiempo', 'desmotivacion']);
+    expect(barrerasCtrl.valid).toBeTrue();
+
+    component.form.controls.perfil.controls.edad.setValue('' as unknown as null);
+    component.form.controls.restricciones_profesionales.controls.frecuencia_semanal_maxima.setValue(
+      '' as unknown as null
+    );
+    component.form.controls.restricciones_profesionales.controls.observaciones_adicionales.setValue('   ');
+
+    component.submit();
+
+    const sentPayload = apiSpy.createPlan.calls.mostRecent().args[0];
+    expect(sentPayload.perfil.edad).toBeNull();
+    expect(sentPayload.restricciones_profesionales.frecuencia_semanal_maxima).toBeNull();
+    expect(sentPayload.restricciones_profesionales.observaciones_adicionales).toBeNull();
+  });
 });

@@ -181,7 +181,7 @@ import { PlanStateService } from '../../core/plan-state.service';
       .exercise-img {
         width: 96px;
         height: 64px;
-        object-fit: cover;
+        object-fit: contain;
         border-radius: 8px;
         background: #0f172a;
         flex-shrink: 0;

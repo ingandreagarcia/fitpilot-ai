@@ -45,3 +45,12 @@ Plantilla CloudFormation: `infra/template.yaml`.
      --function-name "${FN_NAME}" \
      --zip-file fileb://build/lambda.zip
    ```
+
+6. **Despliegue de Frontend Angular 22 en AWS Amplify (`us-east-2`)**:
+   - Utilizar el archivo [`amplify.yml`](../amplify.yml) en la raíz del repositorio (`appRoot: frontend`, `baseDirectory: dist/fitpilot-ai-frontend/browser`, Node `22`).
+   - Configurar en AWS Amplify Hosting la variable de entorno `API_BASE_URL` con el valor del output `ApiEndpointUrl` del stack `fitpilot-ai-mvp` (por ejemplo, `https://oomd4logaa.execute-api.us-east-2.amazonaws.com`, sin `/` final obligatorio).
+   - Configurar la regla de reescritura SPA para que las rutas de Angular Router (`/plan`) no devuelvan `404` al recargar:
+     - **Source**: `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>`
+     - **Target**: `/index.html`
+     - **Type**: `200 (Rewrite)`
+   - *Nota*: No se requieren roles IAM de backend Amplify Gen 2 porque la API, almacenamiento S3 y modelos de IA residen en el stack CloudFormation (`fitpilot-ai-mvp`).

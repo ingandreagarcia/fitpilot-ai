@@ -1,6 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { PlanStateService } from '../../core/plan-state.service';
@@ -9,6 +16,17 @@ import {
   CreatePlanRequest,
   TipoEjercicio,
 } from '../../core/models';
+
+function arrayLengthValidator(min: number, max?: number): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+    const len = Array.isArray(value) ? value.length : 0;
+    if (len < min || (max !== undefined && len > max)) {
+      return { arrayLength: { min, max: max ?? null, actual: len } };
+    }
+    return null;
+  };
+}
 
 @Component({
   selector: 'app-profile-form',
@@ -335,9 +353,12 @@ export class ProfileFormComponent {
       lugar_entrenamiento: ['casa', Validators.required],
       dias_disponibles_semana: [3, [Validators.required, Validators.min(1), Validators.max(7)]],
       tiempo_max_sesion_min: [30, [Validators.required, Validators.min(15), Validators.max(180)]],
-      equipamiento_disponible: [['sin_equipo'], Validators.required],
+      equipamiento_disponible: [['sin_equipo'], arrayLengthValidator(1)],
       motivacion: [7, [Validators.required, Validators.min(1), Validators.max(10)]],
-      barreras_principales: [['falta_tiempo'] as BarreraConstancia[], Validators.required],
+      barreras_principales: [
+        ['falta_tiempo'] as BarreraConstancia[],
+        arrayLengthValidator(1, 4),
+      ],
     }),
     restricciones_profesionales: this.fb.group({
       frecuencia_semanal_objetivo: [3, [Validators.required, Validators.min(1), Validators.max(7)]],
@@ -393,7 +414,29 @@ export class ProfileFormComponent {
     if (this.form.invalid) return;
     this.state.setLoading(true);
     this.state.setError(null);
-    const payload = this.form.getRawValue() as unknown as CreatePlanRequest;
+    const raw = this.form.getRawValue();
+    const rawEdad = raw.perfil.edad as number | string | null | undefined;
+    const rawFrecMax = raw.restricciones_profesionales.frecuencia_semanal_maxima as
+      | number
+      | string
+      | null
+      | undefined;
+    const payload: CreatePlanRequest = {
+      duracion_semanas: Number(raw.duracion_semanas),
+      perfil: {
+        ...(raw.perfil as CreatePlanRequest['perfil']),
+        edad: rawEdad === '' || rawEdad === null || rawEdad === undefined ? null : Number(rawEdad),
+      },
+      restricciones_profesionales: {
+        ...(raw.restricciones_profesionales as CreatePlanRequest['restricciones_profesionales']),
+        frecuencia_semanal_maxima:
+          rawFrecMax === '' || rawFrecMax === null || rawFrecMax === undefined
+            ? null
+            : Number(rawFrecMax),
+        observaciones_adicionales:
+          raw.restricciones_profesionales.observaciones_adicionales?.trim() || null,
+      },
+    };
     this.api.createPlan(payload).subscribe({
       next: (plan) => {
         this.state.setPlan(plan);
