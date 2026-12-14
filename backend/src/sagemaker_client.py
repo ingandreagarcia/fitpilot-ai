@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import logging
+import math
 import os
+import time
 from typing import Any
 
 try:
@@ -64,7 +67,11 @@ def build_feature_csv(req: CreatePlanRequest, plan: dict[str, Any]) -> str:
 
 def map_prediction_to_indicator(y_hat: float) -> dict[str, Any]:
     """Clip continuous reg:squarederror output to [0.05, 0.95] as an experimental indicator."""
-    clipped = max(0.05, min(0.95, float(y_hat)))
+    val = float(y_hat)
+    if not math.isfinite(val):
+        raise ValueError("Non-finite prediction from SageMaker")
+
+    clipped = max(0.05, min(0.95, val))
     score = round(clipped * 100)
     if score < 45:
         category = "Baja"
@@ -81,6 +88,34 @@ def map_prediction_to_indicator(y_hat: float) -> dict[str, Any]:
         "aviso_transparencia": TRANSPARENCY_NOTICE,
         "mensaje_estado": None,
     }
+
+
+def _extract_error_metadata(exc: Exception) -> dict[str, Any]:
+    """Extract safe diagnostic metadata from SageMaker/botocore exceptions without PII."""
+    meta: dict[str, Any] = {"error_type": type(exc).__name__}
+    response = getattr(exc, "response", None)
+    if isinstance(response, dict):
+        error_block = response.get("Error")
+        if isinstance(error_block, dict) and error_block.get("Code") is not None:
+            meta["error_code"] = str(error_block["Code"])
+        resp_meta = response.get("ResponseMetadata")
+        if isinstance(resp_meta, dict) and resp_meta.get("HTTPStatusCode") is not None:
+            meta["http_status"] = resp_meta["HTTPStatusCode"]
+        if response.get("OriginalStatusCode") is not None:
+            meta["original_status_code"] = response["OriginalStatusCode"]
+    return meta
+
+
+def _parse_prediction_body(raw_body: str) -> float:
+    """Parse first numeric prediction value from SageMaker CSV response body."""
+    cleaned = raw_body.strip()
+    if not cleaned:
+        raise ValueError("Empty SageMaker response body")
+    first_token = cleaned.splitlines()[0].split(",")[0].strip()
+    val = float(first_token)
+    if not math.isfinite(val):
+        raise ValueError("Non-finite prediction in SageMaker response")
+    return val
 
 
 def unavailable_estimation(reason: str | None = None) -> dict[str, Any]:
@@ -117,16 +152,46 @@ def estimate_adherence(
         cfg = Config(read_timeout=timeout_s, connect_timeout=3, retries={"max_attempts": 1})
         runtime_client = boto3.client("sagemaker-runtime", region_name=region, config=cfg)
 
-    try:
-        csv_payload = build_feature_csv(req, plan)
-        response = runtime_client.invoke_endpoint(
-            EndpointName=endpoint_name,
-            ContentType="text/csv",
-            Body=csv_payload.encode("utf-8"),
-        )
-        raw_body = response["Body"].read().decode("utf-8").strip()
-        y_hat = float(raw_body.split(",")[0])
-        return map_prediction_to_indicator(y_hat)
-    except Exception as exc:
-        logger.warning("SageMaker unavailable: %s", type(exc).__name__)
-        return unavailable_estimation()
+    started = time.monotonic()
+    csv_payload = build_feature_csv(req, plan)
+    body_bytes = csv_payload.encode("utf-8")
+    max_retry_elapsed_s = max(1.0, timeout_s / 2.0)
+
+    for attempt in (1, 2):
+        try:
+            response = runtime_client.invoke_endpoint(
+                EndpointName=endpoint_name,
+                ContentType="text/csv",
+                Body=body_bytes,
+            )
+            raw_body = response["Body"].read().decode("utf-8")
+            y_hat = _parse_prediction_body(raw_body)
+            return map_prediction_to_indicator(y_hat)
+        except Exception as exc:
+            meta = _extract_error_metadata(exc)
+            elapsed_s = time.monotonic() - started
+            elapsed_ms = round(elapsed_s * 1000, 1)
+            is_fast_model_error = (
+                attempt == 1
+                and (meta.get("error_type") == "ModelError" or meta.get("error_code") == "ModelError")
+                and elapsed_s < max_retry_elapsed_s
+            )
+            if is_fast_model_error:
+                retry_payload = {"event": "sagemaker_retry", "attempt": attempt, "elapsed_ms": elapsed_ms, **meta}
+                logger.warning("SageMaker transient ModelError retry: %s", json.dumps(retry_payload, ensure_ascii=False))
+                continue
+
+            if isinstance(exc, TimeoutError):
+                reason = "timeout"
+            elif isinstance(exc, ValueError):
+                reason = "invalid_response"
+            elif meta.get("error_type") == "ModelError" or meta.get("error_code") == "ModelError":
+                reason = "model_error"
+            else:
+                reason = "client_error"
+
+            diag_payload = {"reason": reason, "attempts": attempt, "elapsed_ms": elapsed_ms, **meta}
+            logger.warning("SageMaker unavailable: %s", json.dumps(diag_payload, ensure_ascii=False))
+            return unavailable_estimation()
+
+    return unavailable_estimation()

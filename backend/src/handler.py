@@ -16,8 +16,10 @@ from src.planner import build_deterministic_plan, get_demo_profile_payload
 from src.sagemaker_client import estimate_adherence, unavailable_estimation
 
 logger = logging.getLogger("fitpilot")
+log_level = os.environ.get("LOG_LEVEL", "INFO").upper()
 if not logger.handlers:
-    logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
+    logging.basicConfig(level=log_level)
+logger.setLevel(log_level)
 
 
 def _log_event(event_name: str, **fields: Any) -> None:
