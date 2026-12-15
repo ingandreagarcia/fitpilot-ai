@@ -1,0 +1,9 @@
+{
+  "name": "fitpilot-ai-mvp",
+  "deploy": {
+    "install": "npm --prefix frontend ci",
+    "build": "CI=true NG_CLI_ANALYTICS=false npm --prefix frontend run build && node frontend/scripts/inject-api-url.mjs",
+    "output_directory": "frontend/dist/fitpilot-ai-frontend/browser"
+  },
+  "spa_fallback": "/index.html"
+}

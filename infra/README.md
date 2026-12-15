@@ -46,11 +46,9 @@ Plantilla CloudFormation: `infra/template.yaml`.
      --zip-file fileb://build/lambda.zip
    ```
 
-6. **Despliegue de Frontend Angular 22 en AWS Amplify (`us-east-2`)**:
-   - Utilizar el archivo [`amplify.yml`](../amplify.yml) en la raíz del repositorio (`appRoot: frontend`, `baseDirectory: dist/fitpilot-ai-frontend/browser`, Node `22`).
-   - Configurar en AWS Amplify Hosting la variable de entorno `API_BASE_URL` con el valor del output `ApiEndpointUrl` del stack `fitpilot-ai-mvp` (por ejemplo, `https://oomd4logaa.execute-api.us-east-2.amazonaws.com`, sin `/` final obligatorio).
-   - Configurar la regla de reescritura SPA para que las rutas de Angular Router (`/plan`) no devuelvan `404` al recargar:
-     - **Source**: `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>`
-     - **Target**: `/index.html`
-     - **Type**: `200 (Rewrite)`
-   - *Nota*: No se requieren roles IAM de backend Amplify Gen 2 porque la API, almacenamiento S3 y modelos de IA residen en el stack CloudFormation (`fitpilot-ai-mvp`).
+6. **Despliegue de Frontend Angular 22 en AWS Amplify Gen 3 (`us-east-2`)**:
+   - Utilizar el archivo [`amplify.jsonc`](../amplify.jsonc) en la raíz del repositorio (*Root directory* = raíz del repo, aplicación `fitpilot-ai-mvp`, sin bloque `backend`, base de datos ni autenticación).
+   - El build instala dependencias con `npm --prefix frontend ci`, compila en `frontend/dist/fitpilot-ai-frontend/browser` y ejecuta `node frontend/scripts/inject-api-url.mjs` para inyectar `API_BASE_URL` exclusivamente en `frontend/dist/fitpilot-ai-frontend/browser/index.html` (sin modificar `frontend/src/index.html`).
+   - Configurar en AWS Amplify la variable de entorno `API_BASE_URL` con el valor del output `ApiEndpointUrl` del stack `fitpilot-ai-mvp` (`https://oomd4logaa.execute-api.us-east-2.amazonaws.com`); el script falla el build si falta en entorno de despliegue.
+   - El fallback SPA para Angular Router (`/plan`) queda declarado directamente en `amplify.jsonc` mediante `"spa_fallback": "/index.html"`.
+   - *Nota*: El backend (API Gateway, Lambda, SageMaker, Bedrock y S3) reside en el stack CloudFormation (`fitpilot-ai-mvp`); no se crea backend ni roles IAM de Amplify Gen 3.
