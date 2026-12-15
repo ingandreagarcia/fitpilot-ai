@@ -153,23 +153,7 @@ function arrayLengthValidator(min: number, max?: number): ValidatorFn {
           </label>
 
           <div class="checkbox-group">
-            <span>Tipos permitidos (vacío = todos los compatibles)</span>
-            <div class="chips">
-              @for (item of exerciseTypes; track item.value) {
-                <label class="chip">
-                  <input
-                    type="checkbox"
-                    [checked]="isSelected('restricciones_profesionales', 'tipos_ejercicio_permitidos', item.value)"
-                    (change)="toggleArrayValue('restricciones_profesionales', 'tipos_ejercicio_permitidos', item.value)"
-                  />
-                  {{ item.label }}
-                </label>
-              }
-            </div>
-          </div>
-
-          <div class="checkbox-group">
-            <span>Tipos excluidos</span>
+            <span>Seleccione solo los ejercicios que su entrenador ha excluido</span>
             <div class="chips">
               @for (item of exerciseTypes; track item.value) {
                 <label class="chip">
@@ -182,6 +166,10 @@ function arrayLengthValidator(min: number, max?: number): ValidatorFn {
                 </label>
               }
             </div>
+            <p class="field-hint">
+              <span class="hint-icon" aria-hidden="true">!</span>
+              Si no le han restringido ningún ejercicio, no seleccione nada.
+            </p>
           </div>
 
           <label>
@@ -271,6 +259,28 @@ function arrayLengthValidator(min: number, max?: number): ValidatorFn {
         border-radius: 8px;
         font-size: 0.82rem;
         cursor: pointer;
+      }
+      .field-hint {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin: 0.45rem 0 0;
+        font-size: 0.82rem;
+        color: #94a3b8;
+      }
+      .hint-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: rgba(251, 191, 36, 0.18);
+        border: 1px solid #fbbf24;
+        color: #fbbf24;
+        font-weight: 700;
+        font-size: 0.75rem;
+        flex-shrink: 0;
       }
       .footer-actions {
         grid-column: 1 / -1;
@@ -429,6 +439,7 @@ export class ProfileFormComponent {
       },
       restricciones_profesionales: {
         ...(raw.restricciones_profesionales as CreatePlanRequest['restricciones_profesionales']),
+        tipos_ejercicio_permitidos: [],
         frecuencia_semanal_maxima:
           rawFrecMax === '' || rawFrecMax === null || rawFrecMax === undefined
             ? null

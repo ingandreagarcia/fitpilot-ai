@@ -154,4 +154,29 @@ describe('ProfileFormComponent', () => {
     expect(sentPayload.restricciones_profesionales.frecuencia_semanal_maxima).toBeNull();
     expect(sentPayload.restricciones_profesionales.observaciones_adicionales).toBeNull();
   });
+
+  it('renders single excluded-exercises list with hint and submits empty tipos_ejercicio_permitidos', () => {
+    apiSpy.createPlan.and.returnValue(of({ plan_id: 'plan-excl' } as PlanResponse));
+    const fixture = TestBed.createComponent(ProfileFormComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.textContent).toContain('Seleccione solo los ejercicios que su entrenador ha excluido');
+    expect(el.textContent).toContain('Si no le han restringido ningún ejercicio, no seleccione nada.');
+    expect(el.textContent).not.toContain('Tipos permitidos');
+
+    const component = fixture.componentInstance;
+    component.submit();
+    const emptyPayload = apiSpy.createPlan.calls.mostRecent().args[0];
+    expect(emptyPayload.restricciones_profesionales.tipos_ejercicio_permitidos).toEqual([]);
+    expect(emptyPayload.restricciones_profesionales.tipos_ejercicio_excluidos).toEqual([]);
+
+    component.toggleArrayValue('restricciones_profesionales', 'tipos_ejercicio_excluidos', 'fuerza');
+    component.submit();
+    const excludedPayload = apiSpy.createPlan.calls.mostRecent().args[0];
+    expect(excludedPayload.restricciones_profesionales.tipos_ejercicio_permitidos).toEqual([]);
+    expect(excludedPayload.restricciones_profesionales.tipos_ejercicio_excluidos).toEqual([
+      'fuerza',
+    ]);
+  });
 });
