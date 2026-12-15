@@ -121,4 +121,46 @@ describe('PlanViewComponent', () => {
     );
     expect(el.querySelector('.notice')?.textContent).toContain('datos sintéticos');
   });
+
+  it('switches weeks via horizontal tabs without stacking all weeks vertically', () => {
+    const state = TestBed.inject(PlanStateService);
+    state.setPlan({
+      ...basePlan,
+      duracion_semanas: 2,
+      semanas: [
+        basePlan.semanas[0],
+        {
+          numero_semana: 2,
+          sesiones: [
+            {
+              session_id: 's2-d1',
+              dia_semana_sugerido: 2,
+              duracion_estimada_min: 22,
+              ejercicios: [
+                {
+                  ...basePlan.semanas[0].sesiones[0].ejercicios[0],
+                  ejercicio_id: 'ex-plancha-frontal',
+                  nombre: 'Plancha frontal controlada',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(PlanViewComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+
+    const tabs = el.querySelectorAll<HTMLButtonElement>('.week-tab');
+    expect(tabs.length).toBe(2);
+    expect(el.textContent).toContain('Sentadilla con peso corporal');
+    expect(el.textContent).not.toContain('Plancha frontal controlada');
+
+    tabs[1].click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Plancha frontal controlada');
+    expect(el.textContent).not.toContain('Sentadilla con peso corporal');
+  });
 });
