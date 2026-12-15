@@ -1,0 +1,101 @@
+@if (state.currentPlan(); as plan) {
+  <section class="plan-container">
+    <div class="top-bar">
+      <div>
+        <h2>
+          Tu plan de entrenamiento ({{ plan.duracion_semanas }}
+          {{ plan.duracion_semanas === 1 ? 'semana' : 'semanas' }})
+        </h2>
+        <p class="muted">Visualización activa durante la sesión actual.</p>
+      </div>
+      <button type="button" class="btn-secondary" (click)="goBack()">Crear nuevo plan</button>
+    </div>
+
+    <div class="insights-grid">
+      <div class="card">
+        <h3>Estimación experimental de adherencia</h3>
+        @if (
+          plan.estimacion_adherencia.estado === 'disponible' &&
+          plan.estimacion_adherencia.indicador_numerico !== null
+        ) {
+          <div class="score-row">
+            <span class="score-value">{{ plan.estimacion_adherencia.indicador_numerico }}</span>
+            <span class="score-cat">{{ plan.estimacion_adherencia.categoria_orientativa }}</span>
+          </div>
+        } @else {
+          <p class="unavailable-msg">
+            {{
+              plan.estimacion_adherencia.mensaje_estado ||
+                'Estimación experimental no disponible temporalmente.'
+            }}
+          </p>
+        }
+        <p class="notice">{{ plan.estimacion_adherencia.aviso_transparencia }}</p>
+      </div>
+
+      <div class="card">
+        <h3>Recomendaciones de organización y constancia</h3>
+        <ul class="recs-list">
+          @for (rec of plan.recomendaciones.items; track rec.titulo) {
+            <li>
+              <strong>{{ rec.titulo }}</strong>
+              <p>{{ rec.detalle }}</p>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="weeks-tabs" role="tablist" aria-label="Semanas del plan">
+      @for (semana of plan.semanas; track semana.numero_semana) {
+        <button
+          type="button"
+          role="tab"
+          class="week-tab"
+          [class.active]="activeWeek()?.numero_semana === semana.numero_semana"
+          [attr.aria-selected]="activeWeek()?.numero_semana === semana.numero_semana"
+          (click)="selectWeek(semana.numero_semana)"
+        >
+          Semana {{ semana.numero_semana }}
+        </button>
+      }
+    </div>
+
+    @if (activeWeek(); as semana) {
+      <div class="week-block" role="tabpanel">
+        <div class="sessions-grid">
+          @for (sesion of semana.sesiones; track sesion.session_id) {
+            <article class="session-card">
+              <header class="session-header">
+                <strong>Día {{ sesion.dia_semana_sugerido }}</strong>
+                <span>{{ sesion.duracion_estimada_min }} min aprox.</span>
+              </header>
+              @for (ex of sesion.ejercicios; track ex.ejercicio_id) {
+                <div class="exercise-item">
+                  <img [src]="ex.imagen_url" [alt]="ex.nombre" class="exercise-img" loading="lazy" />
+                  <div class="exercise-info">
+                    <h4>{{ ex.nombre }}</h4>
+                    <p class="meta">
+                      {{ ex.series }} series · {{ ex.repeticiones_o_duracion }} · Descanso
+                      {{ ex.descanso_segundos }}s
+                    </p>
+                    <p class="desc">{{ ex.instrucciones_basicas }}</p>
+                    <a [href]="ex.video_url" target="_blank" rel="noopener noreferrer" class="video-link">
+                      Ver video demostrativo en YouTube ↗
+                    </a>
+                  </div>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      </div>
+    }
+  </section>
+} @else {
+  <section class="card empty-state">
+    <h2>No hay un plan activo en esta sesión</h2>
+    <p>Completa tu perfil o carga el perfil de demostración para generar un plan.</p>
+    <button type="button" class="btn-primary" (click)="goBack()">Ir al formulario</button>
+  </section>
+}

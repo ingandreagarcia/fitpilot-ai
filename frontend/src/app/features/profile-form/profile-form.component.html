@@ -1,0 +1,210 @@
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>Configura tu perfil y restricciones profesionales</h2>
+      <p class="subtitle">
+        Sin crear cuenta ni historial previo. Respetamos al 100 % las indicaciones de tu profesional.
+      </p>
+    </div>
+    <button type="button" class="btn-secondary" (click)="loadDemoProfile()" [disabled]="loadingDemo()">
+      {{ loadingDemo() ? 'Cargando...' : 'Cargar perfil de demostración' }}
+    </button>
+  </div>
+
+  @if (state.errorMessage(); as error) {
+    <div class="alert-error" role="alert">{{ error }}</div>
+  }
+
+  <div class="stepper" aria-label="Pasos del formulario">
+    <div class="step-pill" [class.active]="currentStep() === 1" [class.completed]="currentStep() === 2">
+      <span class="step-num">1</span>
+      <span>Tu perfil</span>
+    </div>
+    <div class="step-divider" aria-hidden="true"></div>
+    <div class="step-pill" [class.active]="currentStep() === 2">
+      <span class="step-num">2</span>
+      <span>Indicaciones y restricciones</span>
+    </div>
+  </div>
+
+  @if (state.loading()) {
+    <div class="loading-overlay" role="status" aria-live="polite">
+      <div class="loading-box">
+        <span class="spinner" aria-hidden="true"></span>
+        <div>
+          <strong>Generando tu plan personalizado...</strong>
+          <p class="loading-sub">
+            Validando restricciones, consultando estimación experimental y preparando recomendaciones...
+          </p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onFormSubmit()" class="step-form">
+    @if (currentStep() === 1) {
+      <div class="section-block" formGroupName="perfil">
+        <h3>Paso 1 · Tu perfil</h3>
+
+        <div class="fields-grid">
+          <label>
+            Edad (opcional)
+            <input type="number" formControlName="edad" min="14" max="100" placeholder="Ej. 32" />
+          </label>
+
+          <label>
+            Nivel de experiencia
+            <select formControlName="nivel_experiencia">
+              <option value="principiante">Principiante</option>
+              <option value="intermedio">Intermedio</option>
+              <option value="avanzado">Avanzado</option>
+            </select>
+          </label>
+
+          <label>
+            Objetivo principal
+            <select formControlName="objetivo">
+              <option value="acondicionamiento_general">Acondicionamiento general</option>
+              <option value="fuerza">Fuerza</option>
+              <option value="resistencia">Resistencia</option>
+              <option value="movilidad">Movilidad</option>
+            </select>
+          </label>
+
+          <label>
+            Lugar de entrenamiento
+            <select formControlName="lugar_entrenamiento">
+              <option value="casa">Casa</option>
+              <option value="gimnasio">Gimnasio</option>
+            </select>
+          </label>
+
+          <label>
+            Días disponibles por semana (1–7)
+            <input type="number" formControlName="dias_disponibles_semana" min="1" max="7" />
+          </label>
+
+          <label>
+            Tiempo máximo por sesión (min)
+            <input type="number" formControlName="tiempo_max_sesion_min" min="15" max="180" />
+          </label>
+
+          <label>
+            Motivación actual (1–10)
+            <input type="number" formControlName="motivacion" min="1" max="10" />
+          </label>
+        </div>
+
+        <div class="checkbox-group">
+          <span>Equipamiento disponible</span>
+          <div class="chips">
+            @for (item of equipmentOptions; track item.value) {
+              <label class="chip">
+                <input
+                  type="checkbox"
+                  [checked]="isSelected('perfil', 'equipamiento_disponible', item.value)"
+                  (change)="toggleArrayValue('perfil', 'equipamiento_disponible', item.value)"
+                />
+                {{ item.label }}
+              </label>
+            }
+          </div>
+        </div>
+
+        <div class="checkbox-group">
+          <span>Barreras principales (1–4)</span>
+          <div class="chips">
+            @for (item of barrierOptions; track item.value) {
+              <label class="chip">
+                <input
+                  type="checkbox"
+                  [checked]="isSelected('perfil', 'barreras_principales', item.value)"
+                  (change)="toggleArrayValue('perfil', 'barreras_principales', item.value)"
+                />
+                {{ item.label }}
+              </label>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-actions footer-end">
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="nextStep()"
+          [disabled]="state.loading()"
+        >
+          Siguiente
+        </button>
+      </div>
+    } @else {
+      <div class="section-block" formGroupName="restricciones_profesionales">
+        <h3>Paso 2 · Indicaciones y restricciones profesionales</h3>
+
+        <div class="fields-grid">
+          <label>
+            Frecuencia semanal objetivo (1–7)
+            <input type="number" formControlName="frecuencia_semanal_objetivo" min="1" max="7" />
+          </label>
+
+          <label>
+            Frecuencia semanal máxima (opcional, 1–7)
+            <input type="number" formControlName="frecuencia_semanal_maxima" min="1" max="7" />
+          </label>
+
+          <label>
+            Duración máxima por sesión (min)
+            <input type="number" formControlName="duracion_max_sesion_min" min="15" max="180" />
+          </label>
+        </div>
+
+        <div class="checkbox-group">
+          <span>Seleccione solo los ejercicios que su entrenador ha excluido</span>
+          <div class="chips">
+            @for (item of exerciseTypes; track item.value) {
+              <label class="chip">
+                <input
+                  type="checkbox"
+                  [checked]="isSelected('restricciones_profesionales', 'tipos_ejercicio_excluidos', item.value)"
+                  (change)="toggleArrayValue('restricciones_profesionales', 'tipos_ejercicio_excluidos', item.value)"
+                />
+                {{ item.label }}
+              </label>
+            }
+          </div>
+          <p class="field-hint">
+            <span class="hint-icon" aria-hidden="true">!</span>
+            Si no le han restringido ningún ejercicio, no seleccione nada.
+          </p>
+        </div>
+
+        <label>
+          Observaciones adicionales
+          <textarea formControlName="observaciones_adicionales" rows="3" maxlength="500"></textarea>
+        </label>
+      </div>
+
+      <div class="footer-actions">
+        <label class="weeks-select">
+          Duración del plan (1–4 semanas)
+          <select formControlName="duracion_semanas">
+            <option [ngValue]="1">1 semana</option>
+            <option [ngValue]="2">2 semanas</option>
+            <option [ngValue]="3">3 semanas</option>
+            <option [ngValue]="4">4 semanas</option>
+          </select>
+        </label>
+
+        <div class="action-buttons">
+          <button type="button" class="btn-secondary" (click)="prevStep()" [disabled]="state.loading()">
+            Anterior
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="state.loading() || form.invalid">
+            {{ state.loading() ? 'Generando plan...' : 'Generar plan personalizado' }}
+          </button>
+        </div>
+      </div>
+    }
+  </form>
+</section>

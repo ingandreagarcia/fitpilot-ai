@@ -208,4 +208,36 @@ describe('ProfileFormComponent', () => {
     fixture.detectChanges();
     expect(component.currentStep()).toBe(1);
   });
+
+  it('collects step 1 and step 2 fields together and sends full payload to POST /plans before navigating to /plan', () => {
+    apiSpy.createPlan.and.returnValue(of({ plan_id: 'plan-two-steps' } as PlanResponse));
+    const fixture = TestBed.createComponent(ProfileFormComponent);
+    const component = fixture.componentInstance;
+    const router = TestBed.inject(Router);
+    const navSpy = spyOn(router, 'navigate');
+    fixture.detectChanges();
+
+    component.form.controls.perfil.controls.edad.setValue(29);
+    component.form.controls.perfil.controls.dias_disponibles_semana.setValue(5);
+    component.onFormSubmit();
+    fixture.detectChanges();
+
+    expect(component.currentStep()).toBe(2);
+    expect(apiSpy.createPlan).not.toHaveBeenCalled();
+
+    component.form.controls.restricciones_profesionales.controls.frecuencia_semanal_objetivo.setValue(4);
+    component.form.controls.duracion_semanas.setValue(3);
+    component.toggleArrayValue('restricciones_profesionales', 'tipos_ejercicio_excluidos', 'movilidad');
+
+    component.submit();
+
+    expect(apiSpy.createPlan).toHaveBeenCalledTimes(1);
+    const sent = apiSpy.createPlan.calls.mostRecent().args[0];
+    expect(sent.perfil.edad).toBe(29);
+    expect(sent.perfil.dias_disponibles_semana).toBe(5);
+    expect(sent.restricciones_profesionales.frecuencia_semanal_objetivo).toBe(4);
+    expect(sent.restricciones_profesionales.tipos_ejercicio_excluidos).toEqual(['movilidad']);
+    expect(sent.duracion_semanas).toBe(3);
+    expect(navSpy).toHaveBeenCalledWith(['/plan']);
+  });
 });
