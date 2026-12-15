@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { PlanStateService } from '../../core/plan-state.service';
@@ -47,9 +47,23 @@ import { PlanStateService } from '../../core/plan-state.service';
           </div>
         </div>
 
-        @for (semana of plan.semanas; track semana.numero_semana) {
-          <div class="week-block">
-            <h3>Semana {{ semana.numero_semana }}</h3>
+        <div class="weeks-tabs" role="tablist" aria-label="Semanas del plan">
+          @for (semana of plan.semanas; track semana.numero_semana) {
+            <button
+              type="button"
+              role="tab"
+              class="week-tab"
+              [class.active]="activeWeek()?.numero_semana === semana.numero_semana"
+              [attr.aria-selected]="activeWeek()?.numero_semana === semana.numero_semana"
+              (click)="selectWeek(semana.numero_semana)"
+            >
+              Semana {{ semana.numero_semana }}
+            </button>
+          }
+        </div>
+
+        @if (activeWeek(); as semana) {
+          <div class="week-block" role="tabpanel">
             <div class="sessions-grid">
               @for (sesion of semana.sesiones; track sesion.session_id) {
                 <article class="session-card">
@@ -153,6 +167,28 @@ import { PlanStateService } from '../../core/plan-state.service';
         color: #cbd5e1;
         font-size: 0.9rem;
       }
+      .weeks-tabs {
+        display: flex;
+        gap: 0.5rem;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+        border-bottom: 1px solid #334155;
+      }
+      .week-tab {
+        background: #1e293b;
+        color: #cbd5e1;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 0.55rem 1.05rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .week-tab.active {
+        background: #10b981;
+        color: #022c22;
+        border-color: #10b981;
+      }
       .sessions-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -228,8 +264,20 @@ import { PlanStateService } from '../../core/plan-state.service';
 export class PlanViewComponent {
   readonly state = inject(PlanStateService);
   private readonly router = inject(Router);
+  readonly selectedWeek = signal<number>(1);
+
+  readonly activeWeek = computed(() => {
+    const plan = this.state.currentPlan();
+    if (!plan || plan.semanas.length === 0) return null;
+    return plan.semanas.find((s) => s.numero_semana === this.selectedWeek()) ?? plan.semanas[0];
+  });
+
+  selectWeek(numeroSemana: number): void {
+    this.selectedWeek.set(numeroSemana);
+  }
 
   goBack(): void {
+    this.selectedWeek.set(1);
     this.router.navigate(['/']);
   }
 }

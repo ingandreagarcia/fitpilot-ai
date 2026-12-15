@@ -155,9 +155,11 @@ describe('ProfileFormComponent', () => {
     expect(sentPayload.restricciones_profesionales.observaciones_adicionales).toBeNull();
   });
 
-  it('renders single excluded-exercises list with hint and submits empty tipos_ejercicio_permitidos', () => {
+  it('renders single excluded-exercises list with hint on step 2 and submits empty tipos_ejercicio_permitidos', () => {
     apiSpy.createPlan.and.returnValue(of({ plan_id: 'plan-excl' } as PlanResponse));
     const fixture = TestBed.createComponent(ProfileFormComponent);
+    const component = fixture.componentInstance;
+    component.nextStep();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
 
@@ -165,7 +167,6 @@ describe('ProfileFormComponent', () => {
     expect(el.textContent).toContain('Si no le han restringido ningún ejercicio, no seleccione nada.');
     expect(el.textContent).not.toContain('Tipos permitidos');
 
-    const component = fixture.componentInstance;
     component.submit();
     const emptyPayload = apiSpy.createPlan.calls.mostRecent().args[0];
     expect(emptyPayload.restricciones_profesionales.tipos_ejercicio_permitidos).toEqual([]);
@@ -178,5 +179,33 @@ describe('ProfileFormComponent', () => {
     expect(excludedPayload.restricciones_profesionales.tipos_ejercicio_excluidos).toEqual([
       'fuerza',
     ]);
+  });
+
+  it('navigates between step 1 (Siguiente) and step 2 (Anterior / Generar) and shows loading overlay', () => {
+    const fixture = TestBed.createComponent(ProfileFormComponent);
+    const component = fixture.componentInstance;
+    const state = TestBed.inject(PlanStateService);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(component.currentStep()).toBe(1);
+    expect(el.textContent).toContain('Siguiente');
+    expect(el.textContent).not.toContain('Generar plan personalizado');
+
+    component.nextStep();
+    fixture.detectChanges();
+    expect(component.currentStep()).toBe(2);
+    expect(el.textContent).toContain('Anterior');
+    expect(el.textContent).toContain('Generar plan personalizado');
+
+    state.setLoading(true);
+    fixture.detectChanges();
+    expect(el.querySelector('.loading-overlay')).not.toBeNull();
+    expect(el.textContent).toContain('Generando tu plan personalizado...');
+
+    state.setLoading(false);
+    component.prevStep();
+    fixture.detectChanges();
+    expect(component.currentStep()).toBe(1);
   });
 });
