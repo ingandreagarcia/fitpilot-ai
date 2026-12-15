@@ -1,0 +1,329 @@
+openapi: 3.0.3
+info:
+  title: FitPilot AI MVP API
+  version: 1.0.0
+  description: >
+    Contrato HTTP entre el frontend Angular 22 y el backend AWS Lambda (Python) vía Amazon API Gateway (us-east-2).
+    Alcance MVP: generación y visualización del plan durante la sesión actual (sin persistencia de planes,
+    tokens de acceso ni registro de sesiones, los cuales quedan aplazados para evolución futura).
+
+paths:
+  /health:
+    get:
+      summary: Verifica disponibilidad del servicio y carga del catálogo empaquetado
+      responses:
+        '200':
+          description: Servicio operativo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  catalog_loaded:
+                    type: boolean
+
+  /demo-profile:
+    get:
+      summary: Devuelve un perfil y restricciones de demostración en español (FR-004)
+      responses:
+        '200':
+          description: Perfil de demostración listo para cargar en el formulario
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatePlanRequest'
+
+  /plans:
+    post:
+      summary: Genera un plan de entrenamiento (1-4 semanas) con estimación experimental y recomendaciones para la sesión actual
+      description: >
+        Las imágenes de los ejercicios se devuelven como URLs prefirmadas de Amazon S3 con vigencia de 3600 segundos
+        desde su generación; después de expirar, las imágenes pueden dejar de estar disponibles aunque el plan siga visible.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePlanRequest'
+      responses:
+        '200':
+          description: Plan generado correctamente para visualización en la sesión actual
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanResponse'
+        '400':
+          description: Datos de entrada inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Incompatibilidad con restricciones profesionales o catálogo sin ejercicios elegibles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CreatePlanRequest:
+      type: object
+      required:
+        - duracion_semanas
+        - perfil
+        - restricciones_profesionales
+      properties:
+        duracion_semanas:
+          type: integer
+          minimum: 1
+          maximum: 4
+        perfil:
+          $ref: '#/components/schemas/PerfilUsuario'
+        restricciones_profesionales:
+          $ref: '#/components/schemas/RestriccionesProfesionales'
+
+    PerfilUsuario:
+      type: object
+      required:
+        - nivel_experiencia
+        - objetivo
+        - lugar_entrenamiento
+        - dias_disponibles_semana
+        - tiempo_max_sesion_min
+        - equipamiento_disponible
+        - motivacion
+        - barreras_principales
+      properties:
+        edad:
+          type: integer
+          nullable: true
+          minimum: 14
+          maximum: 100
+        nivel_experiencia:
+          type: string
+          enum: [principiante, intermedio, avanzado]
+        objetivo:
+          type: string
+          enum: [fuerza, resistencia, movilidad, acondicionamiento_general]
+        lugar_entrenamiento:
+          type: string
+          enum: [casa, gimnasio]
+        dias_disponibles_semana:
+          type: integer
+          minimum: 1
+          maximum: 7
+        tiempo_max_sesion_min:
+          type: integer
+          minimum: 15
+          maximum: 180
+        equipamiento_disponible:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        motivacion:
+          type: integer
+          minimum: 1
+          maximum: 10
+        barreras_principales:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: string
+            enum: [falta_tiempo, fatiga_energia, falta_espacio_equipo, olvido_organizacion, desmotivacion]
+
+    RestriccionesProfesionales:
+      type: object
+      required:
+        - frecuencia_semanal_objetivo
+        - duracion_max_sesion_min
+      properties:
+        frecuencia_semanal_objetivo:
+          type: integer
+          minimum: 1
+          maximum: 7
+        frecuencia_semanal_maxima:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 7
+        duracion_max_sesion_min:
+          type: integer
+          minimum: 15
+          maximum: 180
+        tipos_ejercicio_permitidos:
+          type: array
+          items:
+            type: string
+            enum: [fuerza, cardio_resistencia, movilidad, core, funcional]
+        tipos_ejercicio_excluidos:
+          type: array
+          items:
+            type: string
+            enum: [fuerza, cardio_resistencia, movilidad, core, funcional]
+        observaciones_adicionales:
+          type: string
+          nullable: true
+          maxLength: 500
+
+    PlanResponse:
+      type: object
+      required:
+        - plan_id
+        - creado_en
+        - duracion_semanas
+        - perfil
+        - restricciones_profesionales
+        - semanas
+        - estimacion_adherencia
+        - recomendaciones
+      properties:
+        plan_id:
+          type: string
+          format: uuid
+        creado_en:
+          type: string
+          format: date-time
+        duracion_semanas:
+          type: integer
+        perfil:
+          $ref: '#/components/schemas/PerfilUsuario'
+        restricciones_profesionales:
+          $ref: '#/components/schemas/RestriccionesProfesionales'
+        semanas:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            $ref: '#/components/schemas/SemanaPlan'
+        estimacion_adherencia:
+          type: object
+          required: [estado, indicador_numerico, categoria_orientativa, origen, aviso_transparencia]
+          properties:
+            estado:
+              type: string
+              enum: [disponible, no_disponible]
+            indicador_numerico:
+              type: integer
+              nullable: true
+              minimum: 5
+              maximum: 95
+            categoria_orientativa:
+              type: string
+              enum: [Baja, Media, Alta, No disponible]
+            origen:
+              type: string
+              enum: [sagemaker_xgboost, no_disponible]
+            aviso_transparencia:
+              type: string
+            mensaje_estado:
+              type: string
+              nullable: true
+        recomendaciones:
+          type: object
+          required: [origen, items]
+          properties:
+            origen:
+              type: string
+              enum: [bedrock_nova_micro, respaldo_determinista]
+            items:
+              type: array
+              minItems: 3
+              maxItems: 5
+              items:
+                type: object
+                required: [titulo, categoria, detalle]
+                properties:
+                  titulo:
+                    type: string
+                  categoria:
+                    type: string
+                    enum: [organizacion_horarios, manejo_barreras, constancia]
+                  detalle:
+                    type: string
+
+    SemanaPlan:
+      type: object
+      required: [numero_semana, sesiones]
+      properties:
+        numero_semana:
+          type: integer
+          minimum: 1
+          maximum: 4
+        sesiones:
+          type: array
+          items:
+            $ref: '#/components/schemas/SesionPlan'
+
+    SesionPlan:
+      type: object
+      required: [session_id, dia_semana_sugerido, duracion_estimada_min, ejercicios]
+      properties:
+        session_id:
+          type: string
+        dia_semana_sugerido:
+          type: integer
+          minimum: 1
+          maximum: 7
+        duracion_estimada_min:
+          type: integer
+          minimum: 1
+        ejercicios:
+          type: array
+          items:
+            $ref: '#/components/schemas/EjercicioPlan'
+
+    EjercicioPlan:
+      type: object
+      required:
+        - ejercicio_id
+        - nombre
+        - descripcion_breve
+        - categoria_muscular
+        - series
+        - repeticiones_o_duracion
+        - descanso_segundos
+        - instrucciones_basicas
+        - imagen_url
+        - video_url
+      properties:
+        ejercicio_id:
+          type: string
+        nombre:
+          type: string
+        descripcion_breve:
+          type: string
+        categoria_muscular:
+          type: string
+        series:
+          type: integer
+          minimum: 1
+        repeticiones_o_duracion:
+          type: string
+        descanso_segundos:
+          type: integer
+          minimum: 15
+        instrucciones_basicas:
+          type: string
+        imagen_url:
+          type: string
+          format: uri
+          description: URL prefirmada de S3 con vigencia de 3600 segundos desde su generación
+        video_url:
+          type: string
+          format: uri
+          description: URL verificada de YouTube
+
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string

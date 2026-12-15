@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="arr-soft" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#10b981" fill-opacity="0.85"/>
+    </marker>
+  </defs>
+  <rect width="480" height="320" rx="16" fill="url(#bg)"/>
+  <line x1="28" y1="276" x2="452" y2="276" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+<circle cx="372" cy="144" r="88" fill="url(#glow)"/><rect x="124" y="220" width="70" height="54" rx="4" fill="#334155" stroke="#475569" stroke-width="2"/><rect x="336" y="220" width="76" height="54" rx="4" fill="#334155" stroke="#475569" stroke-width="2"/><line x1="240.0" y1="42" x2="240.0" y2="258" stroke="#334155" stroke-width="1.2" stroke-dasharray="4 4"/><path d="M 234.0 151.0 L 245.0 160.0 L 234.0 169.0" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><g opacity="0.65">
+  <line x1="102.0" y1="168.0" x2="102.0" y2="218.0" stroke="#64748b" stroke-width="11.5" stroke-linecap="round"/>
+  <line x1="102.0" y1="218.0" x2="98.0" y2="268.0" stroke="#64748b" stroke-width="9.0" stroke-linecap="round"/>
+  <line x1="98.0" y1="268.0" x2="110.0" y2="272.0" stroke="#64748b" stroke-width="7.5" stroke-linecap="round"/>
+  <line x1="104.0" y1="112.0" x2="96.0" y2="144.0" stroke="#64748b" stroke-width="8.0" stroke-linecap="round"/>
+  <line x1="96.0" y1="144.0" x2="108.0" y2="168.0" stroke="#64748b" stroke-width="7.0" stroke-linecap="round"/>
+  <line x1="106.0" y1="88.0" x2="104.0" y2="112.0" stroke="#cbd5e1" stroke-width="8.3" stroke-linecap="round"/><circle cx="106.0" cy="88.0" r="11.5" fill="#cbd5e1"/>
+  <polygon points="94.5,111.7 113.5,112.3 109.5,168.3 94.5,167.7" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="102.0" y1="168.0" x2="144.0" y2="190.0" stroke="#e2e8f0" stroke-width="12.5" stroke-linecap="round"/>
+  <line x1="144.0" y1="190.0" x2="148.0" y2="216.0" stroke="#e2e8f0" stroke-width="9.5" stroke-linecap="round"/>
+  <line x1="148.0" y1="216.0" x2="160.0" y2="218.0" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="144.0" cy="190.0" r="5.2" fill="#e2e8f0"/>
+  <circle cx="102.0" cy="168.0" r="7.5" fill="#334155"/>
+  <line x1="104.0" y1="112.0" x2="96.0" y2="146.0" stroke="#e2e8f0" stroke-width="8.5" stroke-linecap="round"/>
+  <line x1="96.0" y1="146.0" x2="108.0" y2="170.0" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="96.0" cy="146.0" r="4.2" fill="#e2e8f0"/>
+  <circle cx="108.0" cy="170.0" r="3.8" fill="#e2e8f0"/>
+  
+  </g><g opacity="1.00">
+  <line x1="370.0" y1="130.0" x2="366.0" y2="178.0" stroke="#64748b" stroke-width="11.5" stroke-linecap="round"/>
+  <line x1="366.0" y1="178.0" x2="362.0" y2="212.0" stroke="#64748b" stroke-width="9.0" stroke-linecap="round"/>
+  <line x1="362.0" y1="212.0" x2="372.0" y2="216.0" stroke="#64748b" stroke-width="7.5" stroke-linecap="round"/>
+  <line x1="372.0" y1="74.0" x2="366.0" y2="108.0" stroke="#64748b" stroke-width="8.0" stroke-linecap="round"/>
+  <line x1="366.0" y1="108.0" x2="370.0" y2="134.0" stroke="#64748b" stroke-width="7.0" stroke-linecap="round"/>
+  <line x1="374.0" y1="52.0" x2="372.0" y2="74.0" stroke="#cbd5e1" stroke-width="8.3" stroke-linecap="round"/><circle cx="374.0" cy="52.0" r="11.5" fill="#cbd5e1"/>
+  <polygon points="362.5,73.7 381.5,74.3 377.5,130.3 362.5,129.7" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="370.0" y1="130.0" x2="372.0" y2="176.0" stroke="#e2e8f0" stroke-width="12.5" stroke-linecap="round"/>
+  <line x1="372.0" y1="176.0" x2="370.0" y2="216.0" stroke="#e2e8f0" stroke-width="9.5" stroke-linecap="round"/>
+  <line x1="370.0" y1="216.0" x2="382.0" y2="218.0" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="372.0" cy="176.0" r="5.2" fill="#e2e8f0"/>
+  <circle cx="370.0" cy="130.0" r="7.5" fill="#334155"/>
+  <line x1="372.0" y1="74.0" x2="366.0" y2="108.0" stroke="#e2e8f0" stroke-width="8.5" stroke-linecap="round"/>
+  <line x1="366.0" y1="108.0" x2="370.0" y2="134.0" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="366.0" cy="108.0" r="4.2" fill="#e2e8f0"/>
+  <circle cx="370.0" cy="134.0" r="3.8" fill="#e2e8f0"/>
+  <ellipse cx="370.0" cy="166.0" rx="9.0" ry="17.0" transform="rotate(0.0 370.0 166.0)" fill="#10b981" fill-opacity="0.42" stroke="#34d399" stroke-width="1.6"/><ellipse cx="364.0" cy="140.0" rx="11.0" ry="8.0" transform="rotate(0.0 364.0 140.0)" fill="#10b981" fill-opacity="0.42" stroke="#34d399" stroke-width="1.6"/>
+  </g><line x1="326.0" y1="186.0" x2="326.0" y2="134.0" stroke="#34d399" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" marker-end="url(#arr)"/>
+</svg>
